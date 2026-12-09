@@ -18,15 +18,9 @@
       --red-dark: #991b1b;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --gold-accent: #f59e0b;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 
     body {
       background: radial-gradient(circle at top left, #172747 0%, #0a101d 60%, #1a0c12 100%);
@@ -35,7 +29,6 @@
       padding-bottom: 60px;
     }
 
-    /* Skeuomorphic Embossed Header */
     .topbar {
       background: linear-gradient(180deg, #1d2f52 0%, #111c33 100%);
       border-bottom: 2px solid #090e1a;
@@ -84,19 +77,13 @@
     .brand-name {
       font-size: 20px;
       font-weight: 800;
-      letter-spacing: 0.4px;
       background: linear-gradient(90deg, #60a5fa, #ffffff 50%, #f87171);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
 
-    /* Tactile Skeuomorphic Buttons */
     .skeuo-btn {
       border: none;
       border-radius: 11px;
@@ -108,67 +95,45 @@
       transition: transform 0.08s ease, box-shadow 0.15s ease;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
     }
-
-    .skeuo-btn:active {
-      transform: translateY(2px);
-    }
+    .skeuo-btn:active { transform: translateY(2px); }
+    .skeuo-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-blue {
       background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
       border: 1px solid #1e40af;
       box-shadow: 0 4px 0 #0f296e, 0 8px 16px rgba(29, 78, 216, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
-
-    .btn-blue:active {
-      box-shadow: 0 1px 0 #0f296e, inset 0 2px 5px rgba(0, 0, 0, 0.45);
-    }
-
     .btn-red {
       background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
       border: 1px solid #991b1b;
       box-shadow: 0 5px 0 #691010, 0 10px 22px rgba(220, 38, 38, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
-
-    .btn-red:active {
-      box-shadow: 0 1px 0 #691010, inset 0 2px 5px rgba(0, 0, 0, 0.5);
-    }
-
     .btn-metal {
       background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
       border: 1px solid #0f172a;
       box-shadow: 0 4px 0 #090d16, 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.25);
     }
-
-    /* Main Container */
-    .container {
-      max-width: 1060px;
-      margin: 28px auto 0;
-      padding: 0 18px;
+    .btn-green {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border: 1px solid #065f46;
+      box-shadow: 0 4px 0 #022c22, inset 0 1px 1px rgba(255, 255, 255, 0.35);
     }
 
-    /* Skeuomorphic Main Showcase Card */
+    .container { max-width: 1060px; margin: 28px auto 0; padding: 0 18px; }
+
     .showcase-panel {
       background: var(--bg-card);
       border-radius: 22px;
       border: 1px solid rgba(96, 165, 250, 0.25);
-      box-shadow:
-        0 20px 45px rgba(0, 0, 0, 0.7),
-        inset 0 1px 1px rgba(255, 255, 255, 0.16),
-        inset 0 -2px 6px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.16), inset 0 -2px 6px rgba(0, 0, 0, 0.6);
       padding: 26px;
       display: grid;
       grid-template-columns: 320px 1fr;
       gap: 28px;
       align-items: start;
     }
+    @media (max-width: 820px) { .showcase-panel { grid-template-columns: 1fr; } }
 
-    @media (max-width: 820px) {
-      .showcase-panel {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* 3:4 Poster Frame with Recessed Bezel */
     .poster-bezel {
       background: #090f1d;
       padding: 12px;
@@ -186,22 +151,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
     }
-
-    .poster-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .poster-placeholder {
-      text-align: center;
-      padding: 20px;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
+    .poster-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .poster-placeholder { text-align: center; padding: 20px; color: var(--text-muted); font-size: 14px; }
 
     .live-pill {
       display: inline-flex;
@@ -214,34 +166,12 @@
       background: linear-gradient(180deg, #1e3a8a, #172554);
       border: 1px solid #3b82f6;
       color: #93c5fd;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 10px rgba(0,0,0,0.4);
       margin-bottom: 12px;
     }
+    .dot-pulse { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .product-title { font-size: 28px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+    .product-desc { color: #cbd5e1; font-size: 15px; line-height: 1.6; margin-bottom: 18px; }
 
-    .dot-pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ef4444;
-      box-shadow: 0 0 8px #ef4444;
-    }
-
-    .product-title {
-      font-size: 28px;
-      font-weight: 800;
-      line-height: 1.25;
-      margin-bottom: 10px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
-    }
-
-    .product-desc {
-      color: #cbd5e1;
-      font-size: 15px;
-      line-height: 1.6;
-      margin-bottom: 18px;
-    }
-
-    /* Recessed Feature List */
     .feature-well {
       background: #0b1324;
       border-radius: 14px;
@@ -250,35 +180,14 @@
       box-shadow: inset 0 3px 9px rgba(0, 0, 0, 0.75);
       margin-bottom: 20px;
     }
-
-    .feature-well ul {
-      list-style: none;
-      display: grid;
-      gap: 10px;
-    }
-
-    .feature-well li {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      color: #e2e8f0;
-    }
-
+    .feature-well ul { list-style: none; display: grid; gap: 10px; }
+    .feature-well li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #e2e8f0; }
     .check-orb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
+      width: 22px; height: 22px; border-radius: 50%;
       background: linear-gradient(180deg, #2563eb, #1d4ed8);
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      font-weight: 900;
-      flex-shrink: 0;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.4);
+      display: grid; place-items: center; font-size: 12px; font-weight: 900; flex-shrink: 0;
     }
 
-    /* Price & Buy Bar */
     .checkout-strip {
       background: linear-gradient(180deg, #162442 0%, #0e172b 100%);
       border: 1px solid rgba(239, 68, 68, 0.35);
@@ -289,50 +198,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12);
     }
+    .price-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.7px; }
+    .price-value { font-size: 32px; font-weight: 900; color: #fff; }
+    .buy-cta { padding: 14px 28px; font-size: 16px; }
 
-    .price-tag {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .price-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-    }
-
-    .price-value {
-      font-size: 32px;
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
-    }
-
-    .buy-cta {
-      padding: 14px 28px;
-      font-size: 16px;
-      letter-spacing: 0.4px;
-    }
-
-    /* User Purchase History Panel */
     .history-card {
       margin-top: 26px;
       background: var(--bg-card);
       border-radius: 18px;
       padding: 22px;
       border: 1px solid rgba(59, 130, 246, 0.25);
-      box-shadow: 0 14px 30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12);
     }
-
-    .history-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 
     .order-item {
       background: #0b1324;
@@ -345,34 +223,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      box-shadow: inset 0 2px 6px rgba(0,0,0,0.65);
     }
 
-    .badge-pending {
-      background: #78350f;
-      color: #fde68a;
-      border: 1px solid #f59e0b;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .badge-pending { background: #78350f; color: #fde68a; border: 1px solid #f59e0b; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-approved { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-rejected { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 
-    .badge-approved {
-      background: #064e3b;
-      color: #6ee7b7;
-      border: 1px solid #10b981;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    /* Skeuomorphic Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 8, 18, 0.82);
+      background: rgba(4, 8, 18, 0.85);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
@@ -380,44 +240,23 @@
       padding: 16px;
       z-index: 100;
     }
-
-    .modal-backdrop.active {
-      display: flex;
-    }
+    .modal-backdrop.active { display: flex; }
 
     .modal-box {
       width: 100%;
       max-width: 460px;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
       background: linear-gradient(160deg, #1b2d50 0%, #0f182b 100%);
       border: 1px solid rgba(96, 165, 250, 0.35);
       border-radius: 20px;
       padding: 24px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.85), inset 0 1px 1px rgba(255,255,255,0.2);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85);
     }
+    .modal-box.wide { max-width: 820px; }
 
-    .modal-box.wide {
-      max-width: 780px;
-    }
-
-    .modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .close-x {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #fff;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-    }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .close-x { background: #1e293b; border: 1px solid #334155; color: #fff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-weight: 700; }
 
     .skeuo-input {
       width: 100%;
@@ -432,30 +271,30 @@
       box-shadow: inset 0 3px 7px rgba(0,0,0,0.75);
       outline: none;
     }
-
-    .skeuo-input:focus {
-      border-color: #3b82f6;
-    }
-
-    label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #cbd5e1;
-    }
+    .skeuo-input:focus { border-color: #3b82f6; }
+    label { font-size: 13px; font-weight: 600; color: #cbd5e1; }
 
     .qr-preview {
-      width: 210px;
-      height: 210px;
+      width: 190px;
+      height: 190px;
       margin: 10px auto 14px;
       background: #fff;
       padding: 8px;
       border-radius: 12px;
       display: block;
       object-fit: contain;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
     }
 
-    /* Skeuomorphic Toggle Switch */
+    .ss-thumb {
+      width: 64px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #3b82f6;
+      cursor: pointer;
+      background: #090f1d;
+    }
+
     .toggle-row {
       display: flex;
       justify-content: space-between;
@@ -467,90 +306,37 @@
       margin-bottom: 12px;
     }
 
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 52px;
-      height: 28px;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background: #1e293b;
-      border-radius: 34px;
-      box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
-      transition: 0.25s;
-    }
-
+    .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #1e293b; border-radius: 34px; transition: 0.25s; }
     .slider:before {
-      position: absolute;
-      content: "";
-      height: 20px;
-      width: 20px;
-      left: 4px;
-      bottom: 4px;
-      background: linear-gradient(180deg, #fff, #cbd5e1);
-      border-radius: 50%;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
-      transition: 0.25s;
+      position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px;
+      background: linear-gradient(180deg, #fff, #cbd5e1); border-radius: 50%; transition: 0.25s;
     }
+    input:checked + .slider { background: linear-gradient(90deg, var(--blue-primary), var(--red-primary)); }
+    input:checked + .slider:before { transform: translateX(24px); }
 
-    input:checked + .slider {
-      background: linear-gradient(90deg, var(--blue-primary), var(--red-primary));
-    }
-
-    input:checked + .slider:before {
-      transform: translateX(24px);
-    }
-
-    .admin-section {
-      background: #0b1324;
-      border: 1px solid #1e335c;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .admin-section h4 {
-      margin-bottom: 12px;
-      color: #60a5fa;
-      font-size: 15px;
-    }
+    .admin-section { background: #0b1324; border: 1px solid #1e335c; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .admin-section h4 { margin-bottom: 12px; color: #60a5fa; font-size: 15px; }
 
     .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
+      position: fixed; bottom: 20px; right: 20px;
       background: linear-gradient(180deg, #1e293b, #0f172a);
       border-left: 4px solid var(--blue-light);
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 10px;
+      color: #fff; padding: 12px 18px; border-radius: 10px;
       box-shadow: 0 12px 28px rgba(0,0,0,0.75);
-      z-index: 200;
-      display: none;
-      font-size: 14px;
+      z-index: 250; display: none; font-size: 14px;
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Navigation -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-badge" id="secretBrandTrigger" title="PGAI Earning">
         <div class="brand-icon">PG</div>
         <span class="brand-name">PGAI Earning</span>
       </div>
-
       <div class="nav-actions" id="navActions">
         <button class="skeuo-btn btn-metal" onclick="openAuthModal('login')">Login</button>
         <button class="skeuo-btn btn-blue" onclick="openAuthModal('signup')">Sign Up</button>
@@ -558,25 +344,22 @@
     </div>
   </header>
 
-  <!-- Main Storefront -->
   <main class="container">
     <section class="showcase-panel">
-      <!-- 3:4 Product Poster -->
       <div class="poster-bezel">
         <div class="poster-box" id="posterContainer">
           <div class="poster-placeholder">Loading Software Preview...</div>
         </div>
       </div>
 
-      <!-- Product Info & Buy Card -->
       <div>
         <div class="live-pill">
           <span class="dot-pulse"></span>
           <span>AUTOMATED REFERRAL ENGINE • INSTANT ACCESS</span>
         </div>
 
-        <h1 class="product-title" id="uiTitle">TimeBucks Unlimited Referral AI Software</h1>
-        <p class="product-desc" id="uiDesc">
+        <h1 class="product-title">TimeBucks Unlimited Referral AI Software</h1>
+        <p class="product-desc">
           Apne TimeBucks referral code ko automate karein. Bina friends ya manual sharing ke unlimited referral sessions run karein aur apne dashboard par fast growth dekhein.
         </p>
 
@@ -599,7 +382,6 @@
       </div>
     </section>
 
-    <!-- Logged-In User Purchase History -->
     <section class="history-card" id="userHistorySection" style="display:none;">
       <div class="history-header">
         <h3>My Purchases &amp; Software Access</h3>
@@ -609,7 +391,7 @@
     </section>
   </main>
 
-  <!-- Auth Modal (Email + Password, No OTP) -->
+  <!-- Auth Modal -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal-box">
       <div class="modal-top">
@@ -630,7 +412,7 @@
     </div>
   </div>
 
-  <!-- Personal UPI QR Checkout Modal -->
+  <!-- Personal UPI QR + Compulsory Screenshot Checkout Modal -->
   <div class="modal-backdrop" id="qrCheckoutModal">
     <div class="modal-box">
       <div class="modal-top">
@@ -638,18 +420,25 @@
         <button class="close-x" onclick="closeModal('qrCheckoutModal')">✕</button>
       </div>
       <p style="font-size:13px;color:#cbd5e1;text-align:center;">
-        Scan QR and pay exactly <strong>₹<span id="qrPayAmount">500</span></strong>, then submit your 12-digit UTR number below.
+        Scan QR and pay exactly <strong>₹<span id="qrPayAmount">500</span></strong>. Upload payment screenshot &amp; exact <strong>12-digit UTR number</strong>. Fake UTR submissions will be blocked.
       </p>
       <img id="checkoutQrImg" class="qr-preview" alt="UPI QR Code" />
       <form onsubmit="submitUtrOrder(event)">
-        <label>Transaction UTR / Reference Number</label>
-        <input type="text" id="utrInput" class="skeuo-input" placeholder="Enter 12-digit UTR number" required />
-        <button type="submit" class="skeuo-btn btn-red" style="width:100%;">Submit UTR for Approval</button>
+        <label>1. Upload Payment Screenshot (Required)</label>
+        <input type="file" id="paymentScreenshotFile" accept="image/*" class="skeuo-input" onchange="encodePaymentScreenshot(this)" required />
+        <div id="userSsPreviewWrap" style="display:none;text-align:center;margin-bottom:12px;">
+          <img id="userSsPreviewImg" style="max-height:130px;border-radius:10px;border:1px solid #3b82f6;" alt="Screenshot Preview" />
+        </div>
+
+        <label>2. Exact 12-Digit UPI UTR / Ref Number</label>
+        <input type="text" id="utrInput" class="skeuo-input" placeholder="e.g. 434512345678" maxlength="12" pattern="\d{12}" title="Enter exact 12-digit numeric UTR" required />
+
+        <button type="submit" id="utrSubmitBtn" class="skeuo-btn btn-red" style="width:100%;">Submit Payment Proof</button>
       </form>
     </div>
   </div>
 
-  <!-- Secret Admin Login Modal (5-Tap Trigger) -->
+  <!-- Secret Admin Login Modal -->
   <div class="modal-backdrop" id="adminLoginModal">
     <div class="modal-box">
       <div class="modal-top">
@@ -672,13 +461,12 @@
         <button class="close-x" onclick="closeModal('adminPanelModal')">✕</button>
       </div>
 
-      <!-- Payment Mode Toggles -->
       <div class="admin-section">
         <h4>1. Payment Gateway &amp; QR Mode Toggles</h4>
         <div class="toggle-row">
           <div>
             <strong>Personal UPI QR Payment</strong>
-            <div style="font-size:12px;color:var(--text-muted);">Show personal QR &amp; collect UTR number</div>
+            <div style="font-size:12px;color:var(--text-muted);">Require payment screenshot + 12-digit UTR</div>
           </div>
           <label class="switch">
             <input type="checkbox" id="toggleQrMode" onchange="handleToggleSwitch('qr')" />
@@ -701,35 +489,44 @@
         <input type="text" id="adminRzpKeyId" class="skeuo-input" placeholder="rzp_live_xxxxxxxxxxxx" />
 
         <label>Razorpay Key Secret (Stored Securely on Backend Only)</label>
-        <input type="password" id="adminRzpKeySecret" class="skeuo-input" placeholder="Enter new secret to update (never exposed publicly)" />
+        <input type="password" id="adminRzpKeySecret" class="skeuo-input" placeholder="Enter new secret to update" />
       </div>
 
-      <!-- Product, Price, Drive Link & Uploads -->
       <div class="admin-section">
         <h4>2. Software Price, Drive Link &amp; Direct Uploads</h4>
         <label>Software Price (INR ₹)</label>
         <input type="number" id="adminPrice" class="skeuo-input" placeholder="500" />
 
-        <label>Protected Google Drive Software Link (Unlocked Only After Approval)</label>
+        <label>Protected Google Drive Software Link</label>
         <input type="url" id="adminDriveLink" class="skeuo-input" placeholder="https://drive.google.com/..." />
 
-        <label>Upload Software Poster (3:4 Ratio — Saved Directly to Sheet)</label>
+        <label>Upload Software Poster (3:4 Ratio)</label>
         <input type="file" id="adminPosterFile" accept="image/*" class="skeuo-input" onchange="encodeImageFile(this, 'poster')" />
 
-        <label>Upload Personal UPI QR Image (Saved Directly to Sheet)</label>
+        <label>Upload Personal UPI QR Image</label>
         <input type="file" id="adminQrFile" accept="image/*" class="skeuo-input" onchange="encodeImageFile(this, 'qr')" />
 
         <button class="skeuo-btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Save All Settings</button>
       </div>
 
-      <!-- UTR Approval Queue -->
       <div class="admin-section">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h4 style="margin:0;">3. Pending &amp; Recent UTR Orders</h4>
+          <h4 style="margin:0;">3. Payment Audit Queue (Screenshot + UTR)</h4>
           <button class="skeuo-btn btn-metal" style="padding:6px 12px;font-size:12px;" onclick="loadAdminOrders()">Refresh</button>
         </div>
         <div id="adminOrdersContainer" style="font-size:13px;color:var(--text-muted);">Loading orders...</div>
       </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Screenshot Lightbox Modal for Admin Audit -->
+  <div class="modal-backdrop" id="screenshotViewerModal" style="z-index:150;">
+    <div class="modal-box" style="max-width:520px;text-align:center;">
+      <div class="modal-top">
+        <h3 id="ssViewerTitle">Payment Screenshot Audit</h3>
+        <button class="close-x" onclick="closeModal('screenshotViewerModal')">✕</button>
+      </div>
+      <img id="ssViewerFullImg" style="max-width:100%;max-height:72vh;border-radius:12px;border:1px solid #3b82f6;" alt="Full Payment Proof" />
     </div>
   </div>
 
@@ -753,8 +550,9 @@
     let adminPassCache = "";
     let uploadedPosterBase64 = "";
     let uploadedQrBase64 = "";
+    let userPaymentScreenshotBase64 = "";
+    let cachedAdminOrders = [];
 
-    // 5-Tap Secret Admin Trigger
     let tapCount = 0;
     let tapTimer = null;
     document.getElementById("secretBrandTrigger").addEventListener("click", () => {
@@ -772,7 +570,7 @@
       const t = document.getElementById("toastMsg");
       t.textContent = msg;
       t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 3500);
+      setTimeout(() => { t.style.display = "none"; }, 3800);
     }
 
     function openModal(id) { document.getElementById(id).classList.add("active"); }
@@ -873,6 +671,10 @@
           showToast("QR not uploaded by admin yet");
           return;
         }
+        userPaymentScreenshotBase64 = "";
+        document.getElementById("paymentScreenshotFile").value = "";
+        document.getElementById("userSsPreviewWrap").style.display = "none";
+        document.getElementById("utrInput").value = "";
         document.getElementById("checkoutQrImg").src = appConfig.qr_data;
         document.getElementById("qrPayAmount").textContent = appConfig.price;
         openModal("qrCheckoutModal");
@@ -881,23 +683,65 @@
       }
     }
 
+    // Compress Payment Screenshot cleanly so it fits inside Google Sheet without hashing
+    function encodePaymentScreenshot(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxW = 460;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          userPaymentScreenshotBase64 = canvas.toDataURL("image/jpeg", 0.68);
+          document.getElementById("userSsPreviewImg").src = userPaymentScreenshotBase64;
+          document.getElementById("userSsPreviewWrap").style.display = "block";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     async function submitUtrOrder(e) {
       e.preventDefault();
       const utr = document.getElementById("utrInput").value.trim();
+
+      if (!userPaymentScreenshotBase64) {
+        showToast("Please upload your payment screenshot first!");
+        return;
+      }
+      if (!/^\d{12}$/.test(utr)) {
+        showToast("UTR must be an exact 12-digit number!");
+        return;
+      }
+
+      const btn = document.getElementById("utrSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading Proof...";
+
       const res = await apiCall({
         action: "submit_utr",
         email: currentUser.email,
         token: currentUser.token,
         utr: utr,
+        screenshot_data: userPaymentScreenshotBase64,
         amount: appConfig.price
       });
+
+      btn.disabled = false;
+      btn.textContent = "Submit Payment Proof";
+
       if (res.status === "ok") {
         closeModal("qrCheckoutModal");
-        document.getElementById("utrInput").value = "";
-        showToast("UTR submitted! Status: Pending approval");
+        showToast("Screenshot & UTR submitted! Waiting for admin verification.");
         loadUserOrders();
       } else {
-        showToast(res.message || "Failed to submit UTR");
+        showToast(res.message || "Submission rejected");
       }
     }
 
@@ -944,12 +788,14 @@
           <div class="order-item">
             <div>
               <strong>Order #${o.order_id}</strong> • ₹${o.amount}
-              <div style="font-size:12px;color:var(--text-muted);">Ref/UTR: ${o.utr} • ${o.date}</div>
+              <div style="font-size:12px;color:var(--text-muted);">UTR: ${o.utr} • ${o.date}</div>
             </div>
             <div>
               ${o.status === "Approved"
                 ? `<span class="badge-approved">Approved</span> <a href="${o.drive_link}" target="_blank" class="skeuo-btn btn-blue" style="padding:6px 12px;font-size:12px;text-decoration:none;margin-left:8px;">Open Drive Link</a>`
-                : `<span class="badge-pending">Pending Approval</span>`
+                : o.status === "Rejected"
+                  ? `<span class="badge-rejected">Rejected (Invalid Proof)</span>`
+                  : `<span class="badge-pending">Pending Verification</span>`
               }
             </div>
           </div>
@@ -1034,19 +880,33 @@
 
     async function loadAdminOrders() {
       const box = document.getElementById("adminOrdersContainer");
+      box.innerHTML = "Loading orders & screenshots...";
       const res = await apiCall({ action: "admin_get_orders", admin_password: adminPassCache });
       if (res.status === "ok" && res.orders.length > 0) {
-        box.innerHTML = res.orders.map(o => `
+        cachedAdminOrders = res.orders;
+        box.innerHTML = res.orders.map((o, idx) => `
           <div class="order-item">
-            <div>
-              <strong>${o.email}</strong> • ₹${o.amount}
-              <div style="font-size:12px;color:var(--text-muted);">UTR: ${o.utr} • ${o.date}</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              ${o.screenshot_data
+                ? `<img src="${o.screenshot_data}" class="ss-thumb" title="Click to zoom screenshot" onclick="viewFullScreenshot(${idx})" />`
+                : `<div class="ss-thumb" style="display:grid;place-items:center;font-size:10px;color:#64748b;text-align:center;">No Image</div>`
+              }
+              <div>
+                <strong>${o.email}</strong> • ₹${o.amount}
+                <div style="font-size:12px;color:#93c5fd;font-weight:700;">UTR: ${o.utr}</div>
+                <div style="font-size:11px;color:var(--text-muted);">${o.date}</div>
+              </div>
             </div>
-            <div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              ${o.screenshot_data ? `<button class="skeuo-btn btn-metal" style="padding:6px 10px;font-size:12px;" onclick="viewFullScreenshot(${idx})">Zoom Proof</button>` : ""}
               ${o.status === "Approved"
                 ? `<span class="badge-approved">Approved</span>`
-                : `<button class="skeuo-btn btn-blue" style="padding:6px 12px;font-size:12px;" onclick="approveOrder('${o.order_id}')">Approve &amp; Send Link</button>`
+                : o.status === "Rejected"
+                  ? `<span class="badge-rejected">Rejected</span>`
+                  : `<button class="skeuo-btn btn-green" style="padding:6px 11px;font-size:12px;" onclick="updateOrderStatus('${o.order_id}', 'Approved')">Approve</button>
+                     <button class="skeuo-btn btn-red" style="padding:6px 11px;font-size:12px;" onclick="updateOrderStatus('${o.order_id}', 'Rejected')">Reject</button>`
               }
+              <button class="skeuo-btn btn-metal" style="padding:6px 10px;font-size:12px;border-color:#ef4444;color:#fca5a5;" onclick="blockSpamUser('${o.email}')">Block</button>
             </div>
           </div>
         `).join("");
@@ -1055,17 +915,40 @@
       }
     }
 
-    async function approveOrder(orderId) {
+    function viewFullScreenshot(idx) {
+      const order = cachedAdminOrders[idx];
+      if (!order || !order.screenshot_data) return;
+      document.getElementById("ssViewerTitle").textContent = `UTR: ${order.utr} (${order.email})`;
+      document.getElementById("ssViewerFullImg").src = order.screenshot_data;
+      openModal("screenshotViewerModal");
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
       const res = await apiCall({
-        action: "admin_approve_order",
+        action: "admin_update_order",
         admin_password: adminPassCache,
-        order_id: orderId
+        order_id: orderId,
+        new_status: newStatus
       });
       if (res.status === "ok") {
-        showToast("Order approved! Drive link unlocked for user.");
+        showToast("Order marked as " + newStatus);
         loadAdminOrders();
       } else {
-        showToast("Approval failed");
+        showToast("Update failed");
+      }
+    }
+
+    async function blockSpamUser(email) {
+      if (!confirm("Block " + email + " permanently from logging in or submitting orders?")) return;
+      const res = await apiCall({
+        action: "admin_block_user",
+        admin_password: adminPassCache,
+        target_email: email
+      });
+      if (res.status === "ok") {
+        showToast(email + " has been blocked!");
+      } else {
+        showToast("Block failed");
       }
     }
 
