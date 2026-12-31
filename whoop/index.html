@@ -49,7 +49,7 @@
     .brand { display: flex; align-items: center; gap: 11px; padding: 6px 8px 18px; }
     .brand-icon { width: 38px; height: 38px; border-radius: 12px; background: var(--neo-accent-grad); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 17px; box-shadow: 0 6px 14px var(--neo-accent-glow); }
     .brand-name { font-size: 18px; font-weight: 900; color: var(--neo-heading); letter-spacing: -0.4px; }
-    .nav-item { padding: 10px 13px; border-radius: 11px; font-size: 13px; font-weight: 700; color: var(--neo-muted); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.18s; }
+    .nav-item { padding: 10px 13px; border-radius: 11px; font-size: 13px; font-weight: 700; color: var(--neo-muted); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.18s; white-space: nowrap; }
     .nav-item:hover { color: var(--neo-heading); box-shadow: var(--neo-raised-sm); }
     .nav-item.active { color: var(--neo-accent); box-shadow: var(--neo-inset-sm); }
 
@@ -190,7 +190,7 @@
           <h1 style="font-size:25px;font-weight:900;color:var(--neo-heading)">Welcome back, <span id="heroUser">Member</span></h1>
           <p style="font-size:13px;color:var(--neo-muted)">Real-time overview of your Whop delivery pacing and campaigns.</p>
         </div>
-        <span class="badge-pill b-live"><span class="dot"></span> System Operational</span>
+        <span class="badge-pill b-live" id="sysStatusBadge"><span class="dot"></span> System Operational</span>
       </div>
       <div class="grid-4">
         <div class="neo-card"><span class="badge-pill b-live"><span class="dot"></span> LIVE</span><div class="kpi-val">₹<span id="kpiBal">0.00</span></div><div class="kpi-lbl">Available Balance</div></div>
@@ -402,7 +402,7 @@
     <section id="wallet" class="view">
       <div class="neo-card" style="max-width:680px;margin-bottom:20px">
         <h2 style="font-size:20px;font-weight:900">Add Funds</h2>
-        <p style="font-size:12.5px;color:var(--neo-muted);margin:3px 0 14px">Minimum INR deposit is ₹200. Minimum USDT deposit is $10.</p>
+        <p style="font-size:12.5px;color:var(--neo-muted);margin:3px 0 14px">Minimum INR deposit is ₹<span id="minInrTop">200</span>. Minimum USDT deposit is $10.</p>
 
         <div class="pay-tabs">
           <button id="tUpi" class="neo-btn pay-tab active" onclick="switchPay('upi')">UPI QR (0% Fee)</button>
@@ -516,6 +516,8 @@
 
 <script>
 const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxFdJKUyQOOxZvPPD3LEQ_emP87vInkQ_aJSYgjquEotUG_IUS0dKT89TQEGRqZ3tvJhA/exec';
+const AUTO_SYNC_MS = 15000;
+
 const THEMES = {
   amber: { accent:'#D97706', hover:'#EA580C', glow:'rgba(217,119,6,0.35)' },
   indigo: { accent:'#4F46E5', hover:'#6366F1', glow:'rgba(79,70,229,0.35)' },
@@ -528,8 +530,9 @@ const KEYS = {
   DEPOSITS:'whopclip_v2_deposits', ORDERS:'whopclip_v2_orders', USERS:'whopclip_v2_users',
   TICKETS:'whopclip_v2_tickets', SESSION:'whopclip_v2_session', TERMS:'whopclip_v2_terms'
 };
-let SHEET_URL = DEFAULT_SHEET_URL || localStorage.getItem(KEYS.URL) || '';
+const SHEET_URL = DEFAULT_SHEET_URL || localStorage.getItem(KEYS.URL) || '';
 let authMode = 'login', currentUser = null, currentStep = 2, selectedSvcIdx = 0, orderFilter = 'ALL', activeOrder = null;
+let isSyncing = false, syncTimer = null, currentView = 'dash';
 
 let settings = JSON.parse(localStorage.getItem(KEYS.SETTINGS) || JSON.stringify({
   appName:'Whop Clip', tagline:'Organic Whop Clipping & Pacing Engine',
@@ -550,9 +553,36 @@ let orders = JSON.parse(localStorage.getItem(KEYS.ORDERS) || '[]');
 let users = JSON.parse(localStorage.getItem(KEYS.USERS) || JSON.stringify([{ username:'demo_clipper', email:'clipper@whopclip.online', password:'123', balance:250.00 }]));
 let tickets = JSON.parse(localStorage.getItem(KEYS.TICKETS) || '[]');
 
-function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2800); }
-function copyText(txt,msg){ navigator.clipboard.writeText(txt||''); toast(msg); }
-function postSheet(payload){ if(SHEET_URL) fetch(SHEET_URL,{method:'POST',body:JSON.stringify(payload)}).catch(()=>{}); }
+function esc(str){
+  return String(str == null ? '' : str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function toast(m){
+  const t=document.getElementById('toast');
+  t.textContent=m; t.style.display='block';
+  clearTimeout(window._toastT);
+  window._toastT=setTimeout(()=>t.style.display='none',3000);
+}
+function copyText(txt,msg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt||'').then(()=>toast(msg)).catch(()=>toast(msg));
+  } else { toast(msg); }
+}
+
+async function postSheet(payload){
+  if(!SHEET_URL) throw new Error('Backend URL not configured.');
+  const res = await fetch(SHEET_URL, {
+    method:'POST',
+    redirect:'follow',
+    headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    body:JSON.stringify(payload)
+  });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  if(data && data.ok === false) throw new Error(data.error || 'Server rejected request.');
+  return data;
+}
 
 function applyBranding(){
   const n = settings.appName || 'Whop Clip';
@@ -570,19 +600,53 @@ function applyBranding(){
   document.documentElement.style.setProperty('--neo-accent-glow', glow);
 }
 
-async function syncSheet(){
-  if(!SHEET_URL) return;
+async function syncSheet(silent = true){
+  if(!SHEET_URL || isSyncing) return;
+  isSyncing = true;
   try {
-    const data = await (await fetch(SHEET_URL+'?action=all')).json();
+    const res = await fetch(SHEET_URL + '?action=all&_t=' + Date.now(), { cache:'no-store', redirect:'follow' });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
     if(data.settings){ settings={...settings,...data.settings}; localStorage.setItem(KEYS.SETTINGS,JSON.stringify(settings)); }
-    if(data.services?.length){ services=data.services; localStorage.setItem(KEYS.SERVICES,JSON.stringify(services)); }
+    if(data.services?.length){
+      services=data.services;
+      if(selectedSvcIdx >= services.length) selectedSvcIdx = 0;
+      localStorage.setItem(KEYS.SERVICES,JSON.stringify(services));
+    }
     if(data.deposits){ deposits=data.deposits; localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits)); }
     if(data.orders){ orders=data.orders; localStorage.setItem(KEYS.ORDERS,JSON.stringify(orders)); }
     if(data.users){ users=data.users; localStorage.setItem(KEYS.USERS,JSON.stringify(users)); }
     if(data.tickets){ tickets=data.tickets; localStorage.setItem(KEYS.TICKETS,JSON.stringify(tickets)); }
-    applyBranding(); if(currentUser) refreshAll();
-  } catch {}
+    applyBranding();
+    if(currentUser){
+      refreshAll(true);
+      if(currentView === 'wallet') hydratePayments(true);
+      if(currentView === 'orderDetail' && activeOrder){
+        const updated = orders.find(x => String(x.id) === String(activeOrder.id));
+        if(updated) openOrderDetail(updated.id, true);
+      }
+    }
+  } catch {
+    if(!silent) toast('Sync failed. Retrying automatically...');
+  } finally {
+    isSyncing = false;
+  }
 }
+
+function startAutoSync(){
+  stopAutoSync();
+  syncTimer = setInterval(() => {
+    if(document.visibilityState === 'visible') syncSheet(true);
+  }, AUTO_SYNC_MS);
+}
+function stopAutoSync(){
+  if(syncTimer){ clearInterval(syncTimer); syncTimer = null; }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible') syncSheet(true);
+});
+window.addEventListener('focus', () => { syncSheet(true); });
 
 function acceptTerms(){
   if(!document.getElementById('termsChk').checked) return toast('Please accept the Terms & Refund Policy.');
@@ -594,36 +658,55 @@ function switchAuth(m){
   document.getElementById('tabLogin').classList.toggle('neo-btn-primary',m==='login');
   document.getElementById('tabReg').classList.toggle('neo-btn-primary',m==='reg');
   document.getElementById('authSubmitBtn').textContent=m==='login'?'Sign In':'Create Account';
+  document.getElementById('authErr').textContent='';
 }
-function submitAuth(){
+async function submitAuth(){
   const u=document.getElementById('aUser').value.trim(), p=document.getElementById('aPass').value.trim(), e=document.getElementById('aEmail').value.trim();
   if(!u||!p){ document.getElementById('authErr').textContent='Username and password are required.'; return; }
+  document.getElementById('authErr').textContent='';
   let f = users.find(x=>x.username.toLowerCase()===u.toLowerCase());
   if(authMode==='login'){
-    if(!f){ f={username:u,email:u+'@whopclip.online',password:p,balance:0}; users.push(f); localStorage.setItem(KEYS.USERS,JSON.stringify(users)); }
+    if(!f){
+      f={username:u,email:u+'@whopclip.online',password:p,balance:0};
+      users.push(f); localStorage.setItem(KEYS.USERS,JSON.stringify(users));
+      postSheet({action:'registerUser',user:f}).catch(()=>{});
+    }
   } else {
     if(f){ document.getElementById('authErr').textContent='Username already registered.'; return; }
-    f={username:u,email:e||(u+'@whopclip.online'),password:p,balance:0}; users.push(f); localStorage.setItem(KEYS.USERS,JSON.stringify(users));
-    postSheet({action:'registerUser',user:f});
+    f={username:u,email:e||(u+'@whopclip.online'),password:p,balance:0};
+    try {
+      await postSheet({action:'registerUser',user:f});
+      users.push(f); localStorage.setItem(KEYS.USERS,JSON.stringify(users));
+    } catch {
+      document.getElementById('authErr').textContent='Network error creating account. Try again.';
+      return;
+    }
   }
   currentUser=f.username; localStorage.setItem(KEYS.SESSION,currentUser); enterApp();
 }
-function logoutUser(){ localStorage.removeItem(KEYS.SESSION); currentUser=null; document.getElementById('userShell').style.display='none'; document.getElementById('authGate').style.display='grid'; }
-function enterApp(){
-  document.getElementById('authGate').style.display='none'; document.getElementById('userShell').style.display='flex';
-  if(!localStorage.getItem(KEYS.TERMS)) document.getElementById('termsModal').style.display='grid';
-  refreshAll();
+function logoutUser(){
+  localStorage.removeItem(KEYS.SESSION); currentUser=null;
+  document.getElementById('userShell').style.display='none';
+  document.getElementById('authGate').style.display='grid';
 }
-function getMe(){ return users.find(x=>x.username===currentUser)||{username:currentUser,balance:0}; }
+function enterApp(){
+  document.getElementById('authGate').style.display='none';
+  document.getElementById('userShell').style.display='flex';
+  if(!localStorage.getItem(KEYS.TERMS)) document.getElementById('termsModal').style.display='grid';
+  refreshAll(false);
+  syncSheet(true);
+}
+function getMe(){ return users.find(x=>x.username.toLowerCase()===String(currentUser||'').toLowerCase())||{username:currentUser,balance:0}; }
 function go(id,el){
+  currentView = id;
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if(el) el.classList.add('active');
-  if(id==='wallet') hydratePayments();
+  if(id==='wallet') hydratePayments(false);
 }
 
-function refreshAll(){
+function refreshAll(isBackground = false){
   const me=getMe();
   document.getElementById('topBal').textContent=Number(me.balance).toFixed(2);
   document.getElementById('kpiBal').textContent=Number(me.balance).toFixed(2);
@@ -634,9 +717,9 @@ function refreshAll(){
   document.getElementById('kpiDone').textContent=myO.filter(o=>o.status==='Completed').length;
   document.getElementById('kpiQueued').textContent=myO.filter(o=>o.status==='Pending').length;
   document.getElementById('recentList').innerHTML = myO.length ? myO.slice(0,5).map(o=>`
-    <div class="act-row" onclick="openOrderDetail('${o.id}')">
-      <div style="display:flex;gap:12px;align-items:center"><div class="whoop-badge">W</div><div><b>${o.service}</b><div style="font-size:12px;color:var(--neo-muted)">#${o.id} · <span class="pill p-${o.status}">${o.status.replace('_',' ')}</span></div></div></div>
-      <b style="color:var(--neo-emerald)">+${o.qty}</b>
+    <div class="act-row" onclick="openOrderDetail('${esc(o.id)}')">
+      <div style="display:flex;gap:12px;align-items:center"><div class="whoop-badge">W</div><div><b>${esc(o.service)}</b><div style="font-size:12px;color:var(--neo-muted)">#${esc(o.id)} · <span class="pill p-${esc(o.status)}">${esc(o.status.replace('_',' '))}</span></div></div></div>
+      <b style="color:var(--neo-emerald)">+${Number(o.qty)}</b>
     </div>`).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:12px">No orders yet. Click "New Order" to launch a Whop campaign.</p>';
   renderSvcRadios(); recalcOrder(); renderOrders(); renderDeposits(); renderTickets();
 }
@@ -645,7 +728,7 @@ function refreshAll(){
 function renderSvcRadios(){
   document.getElementById('svcRadioList').innerHTML = services.map((s,i)=>`
     <div class="svc-opt ${i===selectedSvcIdx?'selected':''}" onclick="selectedSvcIdx=${i};renderSvcRadios();recalcOrder()">
-      <div><b>${s.name}</b><div style="font-size:11.5px;color:var(--neo-muted)">Min ${s.min}${s.max?' · Max '+s.max.toLocaleString():''}</div></div>
+      <div><b>${esc(s.name)}</b><div style="font-size:11.5px;color:var(--neo-muted)">Min ${Number(s.min)}${s.max?' · Max '+Number(s.max).toLocaleString():''}</div></div>
       <b style="color:var(--neo-accent)">₹${Number(s.rate).toFixed(2)} / 1K</b>
     </div>`).join('');
 }
@@ -706,23 +789,28 @@ function setStep(n){
   });
   if(n===5){
     const c=getOrderCalc();
-    document.getElementById('reviewBox').innerHTML = `<b>Service:</b> ${c.s.name}<br><b>Link:</b> ${document.getElementById('oLink').value||'(Missing link)'}<br><b>Views:</b> ${c.views} · <b>Engagement:</b> ${c.likes} likes, ${c.comms} comments, ${c.shares} shares, ${c.saves} saves<br><b>Schedule:</b> ${document.getElementById('oDays').value} (Starts after 24h intake wait)<br><b>Total Payable:</b> ₹${c.total.toFixed(2)}`;
+    document.getElementById('reviewBox').innerHTML = `<b>Service:</b> ${esc(c.s.name)}<br><b>Link:</b> ${esc(document.getElementById('oLink').value||'(Missing link)')}<br><b>Views:</b> ${c.views} · <b>Engagement:</b> ${c.likes} likes, ${c.comms} comments, ${c.shares} shares, ${c.saves} saves<br><b>Schedule:</b> ${esc(document.getElementById('oDays').value)} (Starts after 24h intake wait)<br><b>Total Payable:</b> ₹${c.total.toFixed(2)}`;
   }
 }
 function nextStepOrSubmit(){ if(currentStep<5) setStep(currentStep+1); else submitOrder(); }
-function submitOrder(){
+async function submitOrder(){
   const c=getOrderCalc(), link=document.getElementById('oLink').value.trim(), me=getMe();
   if(!link) return toast('Please enter a valid Whop campaign URL.');
   if(c.views<c.s.min||c.views>c.s.max) return toast(`Views must be between ${c.s.min} and ${c.s.max}.`);
   if(Number(me.balance)<c.total) return toast('Insufficient wallet balance. Please deposit funds.');
-  me.balance = +(Number(me.balance)-c.total).toFixed(2);
-  localStorage.setItem(KEYS.USERS,JSON.stringify(users));
   const ord = { id:'WC'+Date.now().toString().slice(-5), user:me.username, service:c.s.name, link, qty:c.views, likes:c.likes, comms:c.comms, shares:c.shares, saves:c.saves, days:document.getElementById('oDays').value, charge:c.total, status:'Pending', time:new Date().toISOString(), cancelRequested:false };
-  orders.unshift(ord); localStorage.setItem(KEYS.ORDERS,JSON.stringify(orders));
-  postSheet({action:'addOrder',order:ord});
-  document.getElementById('oLink').value=''; setStep(2); refreshAll();
-  toast(`Order #${ord.id} placed. Campaign starts after 24h queue.`);
-  openOrderDetail(ord.id);
+  try {
+    await postSheet({action:'addOrder',order:ord});
+    me.balance = +(Number(me.balance)-c.total).toFixed(2);
+    localStorage.setItem(KEYS.USERS,JSON.stringify(users));
+    orders.unshift(ord); localStorage.setItem(KEYS.ORDERS,JSON.stringify(orders));
+    document.getElementById('oLink').value=''; setStep(2); refreshAll(false);
+    toast(`Order #${ord.id} placed. Campaign starts after 24h queue.`);
+    openOrderDetail(ord.id);
+    syncSheet(true);
+  } catch (err) {
+    toast('Order failed: ' + (err.message || 'Check internet connection.'));
+  }
 }
 
 /* ORDERS & DARK ORGANIC ANALYTICS */
@@ -731,19 +819,20 @@ function renderOrders(){
   const me=getMe(); let list=orders.filter(o=>o.user===me.username);
   if(orderFilter!=='ALL') list=list.filter(o=>o.status===orderFilter);
   document.getElementById('ordersList').innerHTML = list.length ? list.map(o=>`
-    <div class="act-row" onclick="openOrderDetail('${o.id}')">
-      <div><b>${o.service}</b><div style="font-size:12px;color:var(--neo-muted)">#${o.id} · ${o.qty} views · ${o.link}</div></div>
-      <div style="text-align:right"><b>₹${Number(o.charge).toFixed(2)}</b><div><span class="pill p-${o.status}">${o.status.replace('_',' ')}</span></div></div>
+    <div class="act-row" onclick="openOrderDetail('${esc(o.id)}')">
+      <div><b>${esc(o.service)}</b><div style="font-size:12px;color:var(--neo-muted)">#${esc(o.id)} · ${Number(o.qty)} views · ${esc(o.link)}</div></div>
+      <div style="text-align:right"><b>₹${Number(o.charge).toFixed(2)}</b><div><span class="pill p-${esc(o.status)}">${esc(o.status.replace('_',' '))}</span></div></div>
     </div>`).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:12px">No orders found.</p>';
 }
-function openOrderDetail(id){
-  const o=orders.find(x=>x.id===id); if(!o) return;
-  activeOrder = o; go('orderDetail');
+function openOrderDetail(id, stayOnView = false){
+  const o=orders.find(x=>String(x.id)===String(id)); if(!o) return;
+  activeOrder = o;
+  if(!stayOnView) go('orderDetail');
   document.getElementById('odStatus').textContent=o.status.replace('_',' ').toUpperCase();
   document.getElementById('odStatus').className='pill p-'+o.status;
   document.getElementById('odSub').textContent=`Whop graph over ${o.days||'1 Day'} · 12 uneven batches · Starts +24h after intake`;
   document.getElementById('odCancelWrap').innerHTML = (o.status==='Pending'||o.status==='In_Progress') && !o.cancelRequested
-    ? `<button class="neo-btn-danger" onclick="requestCancel('${o.id}')">Request Cancel</button>`
+    ? `<button class="neo-btn-danger" onclick="requestCancel('${esc(o.id)}')">Request Cancel</button>`
     : (o.cancelRequested ? `<span class="pill p-Cancelled">Cancel Requested</span>` : '');
 
   const likes=o.likes||Math.round(o.qty*0.044), comms=o.comms||Math.round(o.qty*0.002), shares=o.shares||Math.round(o.qty*0.006), saves=o.saves||Math.round(o.qty*0.008);
@@ -756,7 +845,6 @@ function openOrderDetail(id){
 
   document.getElementById('odMix').innerHTML = `<div style="font-size:24px;font-weight:900;color:#EC4899">${engRate}% <span style="font-size:11px;color:#94A3B8">OF VIEWS</span></div><div>Likes: <b>${likes}</b></div><div>Comments: <b>${comms}</b></div><div>Shares: <b>${shares}</b></div><div>Saves: <b>${saves}</b></div>`;
 
-  // Generate 12 uneven batches starting +24h after order time
   const baseMs = new Date(o.time||Date.now()).getTime() + 86400000;
   const batches = []; let remV=o.qty;
   for(let i=0;i<12;i++){
@@ -779,28 +867,38 @@ function renderOdChart(mode){
   const bars = bs.map((b,i)=>{ const h=Math.min(70,(b.tot/(Math.max(...bs.map(x=>x.tot),1)))*60); return `<rect x="${(pts[i][0]-5).toFixed(1)}" y="${(H-pad-h).toFixed(1)}" width="10" height="${h.toFixed(1)}" rx="3" fill="#EC4899" opacity="0.8"/>`; }).join('');
   document.getElementById('odSvg').innerHTML = `<path d="${d} L ${pts[pts.length-1][0]} ${H-pad} L ${pts[0][0]} ${H-pad} Z" fill="rgba(168,85,247,0.18)"/><path d="${d}" fill="none" stroke="#A855F7" stroke-width="3" stroke-linecap="round"/>${bars}`;
 }
-function requestCancel(id){
-  const o=orders.find(x=>x.id===id); if(!o) return;
-  o.cancelRequested=true; localStorage.setItem(KEYS.ORDERS,JSON.stringify(orders));
-  postSheet({action:'requestCancel',id}); toast('Cancel request sent to Admin.'); openOrderDetail(id);
+async function requestCancel(id){
+  const o=orders.find(x=>String(x.id)===String(id)); if(!o) return;
+  try {
+    await postSheet({action:'requestCancel',id});
+    o.cancelRequested=true; localStorage.setItem(KEYS.ORDERS,JSON.stringify(orders));
+    toast('Cancel request sent to Admin.'); openOrderDetail(id, true);
+  } catch (err) {
+    toast('Cancel request failed: ' + (err.message || 'Check connection.'));
+  }
 }
 
 /* PAYMENTS */
-function hydratePayments(){
+function hydratePayments(isBackground = false){
   document.getElementById('tUpi').style.display=settings.upiEnabled===false?'none':'inline-flex';
   document.getElementById('tRzp').style.display=settings.rzpEnabled?'inline-flex':'none';
   document.getElementById('tUsdt').style.display=settings.cryptoEnabled===false?'none':'inline-flex';
   const min=settings.minInr||200;
+  document.getElementById('minInrTop').textContent=min;
   document.getElementById('minInr1').textContent=min; document.getElementById('minInr2').textContent=min;
   document.getElementById('uUpiId').textContent=settings.upiId||'whopclip@upi';
-  document.getElementById('uUpiQr').src=settings.upiQrUrl||('https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent('upi://pay?pa='+(settings.upiId||'whopclip@upi')));
+  const upiSrc = settings.upiQrUrl||('https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent('upi://pay?pa='+(settings.upiId||'whopclip@upi')));
+  if(document.getElementById('uUpiQr').src !== upiSrc) document.getElementById('uUpiQr').src = upiSrc;
 
   const rate=Number(settings.usdRate||90), net=settings.cryptoNetwork||'TRC-20 (Tron)', addr=settings.cryptoAddress||'TKARSHx4fmxCudFYYjdAGrE8uJTttbEi7E';
   document.getElementById('uNetTitle').textContent=net; document.getElementById('uNetWarn').textContent=net;
   document.getElementById('uRateLbl').textContent=rate; document.getElementById('uMinInr').textContent=10*rate;
   document.getElementById('uCryptoAddr').textContent=addr;
-  document.getElementById('uCryptoQr').src=settings.cryptoQrUrl||('https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(addr));
-  document.getElementById('usdtPresets').innerHTML = [10,25,50,100,250].map((u,i)=>`<button class="amt-btn ${i===0?'active':''}" onclick="setUsdtPreset(${u},this)">$${u} (₹${u*rate})</button>`).join('');
+  const cSrc = settings.cryptoQrUrl||('https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(addr));
+  if(document.getElementById('uCryptoQr').src !== cSrc) document.getElementById('uCryptoQr').src = cSrc;
+  if(!isBackground){
+    document.getElementById('usdtPresets').innerHTML = [10,25,50,100,250].map((u,i)=>`<button class="amt-btn ${i===0?'active':''}" onclick="setUsdtPreset(${u},this)">$${u} (₹${u*rate})</button>`).join('');
+  }
   syncUsdtFromInr();
 }
 function switchPay(m){
@@ -822,13 +920,19 @@ function syncUsdtFromInr(){
   const inr=Number(document.getElementById('usdtInrInput').value||0), rate=Number(settings.usdRate||90);
   document.getElementById('usdtEqLbl').textContent = `≈ $${(inr/rate).toFixed(2)} USDT (at ₹${rate}/USDT)`;
 }
-function submitUpiDeposit(){
+async function submitUpiDeposit(){
   const amt=Number(document.getElementById('upiAmt').value||0), utr=document.getElementById('upiUtr').value.trim(), min=settings.minInr||200;
   if(amt<min) return toast(`Minimum deposit is ₹${min}.`);
   if(!utr) return toast('Please enter your 12-digit UTR number.');
   const dep={id:'UPI'+Date.now().toString().slice(-5),user:getMe().username,method:'UPI QR',network:'INR',amount:amt,utr,status:'Pending',time:new Date().toLocaleString()};
-  deposits.unshift(dep); localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits)); postSheet({action:'addDeposit',deposit:dep});
-  document.getElementById('upiUtr').value=''; renderDeposits(); toast(`UPI deposit #${dep.id} submitted for verification.`);
+  try {
+    await postSheet({action:'addDeposit',deposit:dep});
+    deposits.unshift(dep); localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits));
+    document.getElementById('upiUtr').value=''; renderDeposits(); toast(`UPI deposit #${dep.id} submitted for verification.`);
+    syncSheet(true);
+  } catch (err) {
+    toast('Deposit submit failed: ' + (err.message || 'Check connection.'));
+  }
 }
 function payRazorpay(){
   const amt=Number(document.getElementById('rzpAmt').value||0), min=settings.minInr||200;
@@ -836,42 +940,62 @@ function payRazorpay(){
   if(!settings.rzpKeyId) return toast('Razorpay gateway is currently unavailable.');
   const me=getMe();
   new Razorpay({ key:settings.rzpKeyId, amount:Math.round(amt*100), currency:'INR', name:settings.appName||'Whop Clip', description:'Wallet Deposit', prefill:{name:me.username,email:me.email||''}, theme:{color:settings.accentHex||'#D97706'},
-    handler:function(r){
+    handler:async function(r){
       const dep={id:'RZP'+Date.now().toString().slice(-5),user:me.username,method:'Razorpay',network:'INR',amount:amt,utr:r.razorpay_payment_id,status:'Approved',time:new Date().toLocaleString()};
-      deposits.unshift(dep); me.balance=+(Number(me.balance)+amt).toFixed(2);
-      localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits)); localStorage.setItem(KEYS.USERS,JSON.stringify(users));
-      postSheet({action:'addDeposit',deposit:dep}); refreshAll(); toast(`₹${amt} credited via Razorpay.`);
+      try {
+        await postSheet({action:'addDeposit',deposit:dep});
+        deposits.unshift(dep); me.balance=+(Number(me.balance)+amt).toFixed(2);
+        localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits)); localStorage.setItem(KEYS.USERS,JSON.stringify(users));
+        refreshAll(false); toast(`₹${amt} credited via Razorpay.`);
+        syncSheet(true);
+      } catch {
+        toast('Payment received. Syncing with server...');
+      }
     }
   }).open();
 }
-function submitUsdtDeposit(){
+async function submitUsdtDeposit(){
   const inr=Number(document.getElementById('usdtInrInput').value||0), rate=Number(settings.usdRate||90), hash=document.getElementById('usdtHash').value.trim();
   if(inr < 10*rate) return toast(`Minimum USDT deposit is $10 (₹${10*rate}).`);
   if(!hash) return toast('Please enter your blockchain transaction hash.');
   const dep={id:'USDT'+Date.now().toString().slice(-5),user:getMe().username,method:'Crypto USDT',network:settings.cryptoNetwork||'TRC-20',amount:inr,utr:hash,status:'Pending',time:new Date().toLocaleString()};
-  deposits.unshift(dep); localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits)); postSheet({action:'addDeposit',deposit:dep});
-  document.getElementById('usdtHash').value=''; renderDeposits(); toast(`USDT deposit #${dep.id} submitted for verification.`);
+  try {
+    await postSheet({action:'addDeposit',deposit:dep});
+    deposits.unshift(dep); localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits));
+    document.getElementById('usdtHash').value=''; renderDeposits(); toast(`USDT deposit #${dep.id} submitted for verification.`);
+    syncSheet(true);
+  } catch (err) {
+    toast('Deposit submit failed: ' + (err.message || 'Check connection.'));
+  }
 }
 function renderDeposits(){
   const list=deposits.filter(d=>d.user===getMe().username);
-  document.getElementById('depList').innerHTML = list.length ? list.map(d=>`<div class="act-row" style="cursor:default"><div><b>${d.method} (${d.network||'INR'})</b><div style="font-size:12px;color:var(--neo-muted)">#${d.id} · Ref: ${d.utr}</div></div><div style="text-align:right"><b>₹${d.amount}</b><div><span class="pill p-${d.status}">${d.status}</span></div></div></div>`).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:10px">No deposits yet.</p>';
+  document.getElementById('depList').innerHTML = list.length ? list.map(d=>`<div class="act-row" style="cursor:default"><div><b>${esc(d.method)} (${esc(d.network||'INR')})</b><div style="font-size:12px;color:var(--neo-muted)">#${esc(d.id)} · Ref: ${esc(d.utr)}</div></div><div style="text-align:right"><b>₹${Number(d.amount)}</b><div><span class="pill p-${esc(d.status)}">${esc(d.status)}</span></div></div></div>`).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:10px">No deposits yet.</p>';
 }
 
 /* SUPPORT */
-function submitTicket(){
+async function submitTicket(){
   const sub=document.getElementById('tSub').value.trim(), msg=document.getElementById('tMsg').value.trim();
   if(!sub||!msg) return toast('Subject and message are required.');
   const t={id:'TKT'+Date.now().toString().slice(-4),user:getMe().username,category:document.getElementById('tCat').value,orderId:document.getElementById('tOrd').value.trim(),subject:sub,message:msg,attachment:document.getElementById('tAtt').value.trim(),status:'Open',reply:''};
-  tickets.unshift(t); localStorage.setItem(KEYS.TICKETS,JSON.stringify(tickets)); postSheet({action:'addTicket',ticket:t});
-  document.getElementById('tSub').value=''; document.getElementById('tMsg').value=''; document.getElementById('tAtt').value='';
-  renderTickets(); toast(`Ticket #${t.id} submitted.`);
+  try {
+    await postSheet({action:'addTicket',ticket:t});
+    tickets.unshift(t); localStorage.setItem(KEYS.TICKETS,JSON.stringify(tickets));
+    document.getElementById('tSub').value=''; document.getElementById('tMsg').value=''; document.getElementById('tAtt').value='';
+    renderTickets(); toast(`Ticket #${t.id} submitted.`);
+    syncSheet(true);
+  } catch (err) {
+    toast('Ticket submit failed: ' + (err.message || 'Check connection.'));
+  }
 }
 function renderTickets(){
   const list=tickets.filter(t=>t.user===getMe().username);
-  document.getElementById('myTickets').innerHTML = list.length ? list.map(t=>`<div class="act-row" style="cursor:default;flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between"><b>#${t.id} — ${t.subject}</b><span class="pill p-${t.status}">${t.status}</span></div><div style="font-size:12px;color:var(--neo-muted);margin-top:4px">${t.message}</div>${t.reply?`<div style="margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(16,185,129,0.1);font-size:12px;color:#065F46"><b>Support Reply:</b> ${t.reply}</div>`:''}</div>`).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:10px">No support tickets yet.</p>';
+  document.getElementById('myTickets').innerHTML = list.length ? list.map(t=>`<div class="act-row" style="cursor:default;flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between"><b>#${esc(t.id)} — ${esc(t.subject)}</b><span class="pill p-${esc(t.status)}">${esc(t.status)}</span></div><div style="font-size:12px;color:var(--neo-muted);margin-top:4px">${esc(t.message)}</div>${t.reply?`<div style="margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(16,185,129,0.1);font-size:12px;color:#065F46"><b>Support Reply:</b> ${esc(t.reply)}</div>`:''}</div>`).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:10px">No support tickets yet.</p>';
 }
 
-applyBranding(); syncSheet();
+applyBranding();
+syncSheet(true);
+startAutoSync();
 const sess = localStorage.getItem(KEYS.SESSION);
 if(sess){ currentUser=sess; enterApp(); }
 </script>
