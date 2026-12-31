@@ -1,3 +1,15 @@
+
+
+
+
+Pankaj Mandal
+Pro
+
+
+user-panel
+
+Export
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -532,7 +544,7 @@ const KEYS = {
 };
 const SHEET_URL = DEFAULT_SHEET_URL || localStorage.getItem(KEYS.URL) || '';
 let authMode = 'login', currentUser = null, currentStep = 2, selectedSvcIdx = 0, orderFilter = 'ALL', activeOrder = null;
-let isSyncing = false, syncTimer = null, currentView = 'dash';
+let isSyncing = false, syncTimer = null, currentView = 'dash', activePayTab = 'upi';
 
 let settings = JSON.parse(localStorage.getItem(KEYS.SETTINGS) || JSON.stringify({
   appName:'Whop Clip', tagline:'Organic Whop Clipping & Pacing Engine',
@@ -880,9 +892,22 @@ async function requestCancel(id){
 
 /* PAYMENTS */
 function hydratePayments(isBackground = false){
-  document.getElementById('tUpi').style.display=settings.upiEnabled===false?'none':'inline-flex';
-  document.getElementById('tRzp').style.display=settings.rzpEnabled?'inline-flex':'none';
-  document.getElementById('tUsdt').style.display=settings.cryptoEnabled===false?'none':'inline-flex';
+  const upiOn = settings.upiEnabled !== false && String(settings.upiEnabled) !== 'false';
+  const rzpOn = settings.rzpEnabled === true || String(settings.rzpEnabled) === 'true';
+  const usdtOn = settings.cryptoEnabled !== false && String(settings.cryptoEnabled) !== 'false';
+  document.getElementById('tUpi').style.display = upiOn ? 'inline-flex' : 'none';
+  document.getElementById('tRzp').style.display = rzpOn ? 'inline-flex' : 'none';
+  document.getElementById('tUsdt').style.display = usdtOn ? 'inline-flex' : 'none';
+  const enabledMap = { upi: upiOn, rzp: rzpOn, usdt: usdtOn };
+  if (!enabledMap[activePayTab]) {
+    const firstOn = upiOn ? 'upi' : (rzpOn ? 'rzp' : (usdtOn ? 'usdt' : ''));
+    if (firstOn) {
+      switchPay(firstOn);
+    } else {
+      ['pUpi','pRzp','pUsdt'].forEach(id => document.getElementById(id).style.display = 'none');
+      ['tUpi','tRzp','tUsdt'].forEach(id => document.getElementById(id).classList.remove('active'));
+    }
+  }
   const min=settings.minInr||200;
   document.getElementById('minInrTop').textContent=min;
   document.getElementById('minInr1').textContent=min; document.getElementById('minInr2').textContent=min;
@@ -902,6 +927,7 @@ function hydratePayments(isBackground = false){
   syncUsdtFromInr();
 }
 function switchPay(m){
+  activePayTab = m;
   ['pUpi','pRzp','pUsdt'].forEach(id=>document.getElementById(id).style.display='none');
   ['tUpi','tRzp','tUsdt'].forEach(id=>document.getElementById(id).classList.remove('active'));
   document.getElementById(m==='upi'?'pUpi':m==='rzp'?'pRzp':'pUsdt').style.display='block';
