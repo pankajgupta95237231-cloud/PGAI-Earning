@@ -7,7 +7,1280 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script><!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ClipPulse — Organic Pacing Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    :root {
+      --neo-bg: #EEF2F7; --neo-text: #2D3748; --neo-heading: #1A202C; --neo-muted: #718096; --neo-faint: #A0AEC0;
+      --neo-accent: #D97706; --neo-accent-hover: #EA580C; --neo-accent-grad: linear-gradient(135deg,#D97706 0%,#EA580C 100%);
+      --neo-accent-glow: rgba(217,119,6,0.35); --neo-emerald: #10B981; --neo-danger: #EF4444;
+      --neo-raised: 9px 9px 16px #C8D0E7,-9px -9px 16px #FFFFFF;
+      --neo-raised-sm: 5px 5px 10px #C8D0E7,-5px -5px 10px #FFFFFF;
+      --neo-raised-hover: 11px 11px 22px #C0C8DE,-11px -11px 22px #FFFFFF;
+      --neo-inset-sm: inset 3px 3px 6px #C8D0E7,inset -3px -3px 6px #FFFFFF;
+      --neo-border: rgba(255,255,255,0.75); --neo-timing: cubic-bezier(0.16,1,0.3,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--neo-bg); color: var(--neo-text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    @keyframes neoFadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes neoPulse { 0%, 100% { transform: scale(0.9); opacity: 0.7; } 50% { transform: scale(1.25); opacity: 1; } }
+    .ico { width: 17px; height: 17px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .neo-card { background: var(--neo-bg); box-shadow: var(--neo-raised); border-radius: 20px; border: 1px solid var(--neo-border); padding: 22px; transition: 0.22s var(--neo-timing); animation: neoFadeUp 0.4s var(--neo-timing) both; }
+    .neo-inset { background: var(--neo-bg); box-shadow: var(--neo-inset-sm); border-radius: 11px; border: 1px solid rgba(200,208,231,0.55); padding: 10px 13px; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--neo-text); width: 100%; outline: none; transition: 0.2s; }
+    .neo-inset:focus { border-color: var(--neo-accent); box-shadow: var(--neo-inset-sm),0 0 0 3px var(--neo-accent-glow); background: #F8FAFD; }
+    .neo-btn { background: var(--neo-bg); color: var(--neo-text); box-shadow: var(--neo-raised-sm); border: 1px solid var(--neo-border); border-radius: 11px; padding: 9px 16px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: 0.18s var(--neo-timing); }
+    .neo-btn:hover { transform: translateY(-2px); box-shadow: var(--neo-raised); color: var(--neo-accent); }
+    .neo-btn:active { transform: translateY(1px); box-shadow: var(--neo-inset-sm); }
+    .neo-btn-primary { background: var(--neo-accent-grad); color: #fff; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 5px 16px var(--neo-accent-glow),4px 4px 10px #C8D0E7; }
+    .neo-btn-primary:hover { color: #fff; filter: brightness(1.06); }
+    .neo-btn-danger { background: #EF4444; color: #fff; border: none; padding: 6px 11px; font-size: 11.5px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+
+    .badge-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 999px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .b-live { background: rgba(16,185,129,0.14); color: #059669; }
+    .b-live .dot { width: 6px; height: 6px; border-radius: 50%; background: #10B981; animation: neoPulse 1.8s infinite; }
+    .b-pace { background: rgba(139,92,246,0.14); color: #7C3AED; }
+    .b-ok { background: rgba(6,182,212,0.14); color: #0284C7; }
+    .b-q { background: rgba(217,119,6,0.14); color: #B45309; }
+
+    #authGate { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 244px; padding: 20px 14px; border-right: 1px solid rgba(200,208,231,0.6); display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 6px 8px 18px; }
+    .brand-icon { width: 38px; height: 38px; border-radius: 12px; background: var(--neo-accent-grad); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 17px; box-shadow: 0 6px 14px var(--neo-accent-glow); }
+    .brand-name { font-size: 18px; font-weight: 900; color: var(--neo-heading); letter-spacing: -0.4px; }
+    .nav-item { padding: 10px 13px; border-radius: 11px; font-size: 13px; font-weight: 700; color: var(--neo-muted); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.18s; white-space: nowrap; }
+    .nav-item:hover { color: var(--neo-heading); box-shadow: var(--neo-raised-sm); }
+    .nav-item.active { color: var(--neo-accent); box-shadow: var(--neo-inset-sm); }
+
+    .main { flex: 1; padding: 22px 26px; max-width: 1260px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .topbar-brand { display: none; align-items: center; gap: 10px; }
+    .wallet-chip { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 13px; box-shadow: var(--neo-raised-sm); font-weight: 800; font-size: 13.5px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .kpi-val { font-size: 25px; font-weight: 900; color: var(--neo-heading); margin: 10px 0 2px; }
+    .kpi-lbl { font-size: 11px; font-weight: 800; color: var(--neo-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .view { display: none; }
+    .view.active { display: block; }
+    label.lbl { display: block; font-size: 11.5px; font-weight: 700; color: var(--neo-muted); margin: 11px 0 5px; }
+
+    /* Clean Wrapped Platform Filter & Quick Grid (Matches Original SocialPacer UI) */
+    .plat-wrap { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 12px; margin-bottom: 14px; }
+    .plat-chip { flex: 0 0 auto; padding: 8px 13px; border-radius: 11px; background: var(--neo-bg); box-shadow: var(--neo-raised-sm); border: 1.5px solid var(--neo-border); font-size: 12.5px; font-weight: 700; color: var(--neo-heading); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: 0.18s; }
+    .plat-chip:hover, .plat-chip.active { border-color: var(--neo-accent); color: var(--neo-accent); background: #fff; }
+    .cat-plat-cell { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 12.5px; }
+    .cat-mobile-list { display: none; }
+    .cat-m-card { background: var(--neo-bg); box-shadow: var(--neo-raised-sm); border: 1px solid var(--neo-border); border-radius: 14px; padding: 13px; margin-top: 10px; }
+    .plat-group-lbl { font-size: 11px; font-weight: 800; color: var(--neo-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 16px 0 8px; }
+    .plat-group-lbl:first-child { margin-top: 4px; }
+    .plat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+    .plat-card { padding: 11px 12px; border-radius: 13px; background: var(--neo-bg); box-shadow: var(--neo-raised-sm); border: 1.5px solid var(--neo-border); cursor: pointer; transition: 0.18s; font-weight: 800; font-size: 12.5px; display: flex; align-items: center; gap: 9px; text-align: left; }
+    .plat-card:hover { transform: translateY(-2px); border-color: rgba(217,119,6,0.45); }
+    .plat-card.selected { border-color: var(--neo-accent); color: var(--neo-accent); box-shadow: var(--neo-inset-sm); }
+    .plat-ico { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 20px; height: 20px; }
+    .plat-ico svg { width: 20px; height: 20px; display: block; }
+
+    /* 5-Step Order Builder */
+    .order-layout { display: grid; grid-template-columns: 1fr 310px; gap: 20px; align-items: start; }
+    .stepper { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-radius: 15px; box-shadow: var(--neo-raised-sm); margin-bottom: 18px; }
+    .step-item { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--neo-faint); cursor: pointer; }
+    .step-item.active, .step-item.done { color: var(--neo-heading); }
+    .step-num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: #DCE3F0; color: var(--neo-muted); }
+    .step-item.active .step-num, .step-item.done .step-num { background: var(--neo-accent-grad); color: #fff; }
+    .svc-opt { display: flex; justify-content: space-between; align-items: center; padding: 13px 15px; border-radius: 13px; border: 1.5px solid #D6DEEE; margin-top: 9px; cursor: pointer; background: #F8FAFD; transition: 0.18s; gap: 10px; }
+    .svc-opt.selected { border-color: var(--neo-accent); background: rgba(217,119,6,0.06); box-shadow: 0 0 0 2px var(--neo-accent-glow); }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .preset-btn { padding: 7px 13px; border-radius: 10px; border: 1.5px solid #D6DEEE; background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .preset-btn.active { border-color: var(--neo-accent); color: var(--neo-accent); background: rgba(217,119,6,0.08); }
+    .eng-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid #D6DEEE; background: #F8FAFD; margin-top: 9px; flex-wrap: wrap; }
+    .sum-line { display: flex; justify-content: space-between; font-size: 13px; margin: 6px 0; color: var(--neo-text); }
+
+    /* Tables & Activity */
+    .tbl-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; padding: 9px 8px; font-size: 10.5px; text-transform: uppercase; color: var(--neo-muted); border-bottom: 2px solid #D6DEEE; }
+    td { padding: 10px 8px; border-bottom: 1px solid #DCE3F0; font-weight: 600; vertical-align: middle; }
+    .act-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 15px; border-radius: 14px; box-shadow: var(--neo-raised-sm); margin-top: 10px; cursor: pointer; transition: 0.18s; }
+    .act-row:hover { transform: translateY(-1px); }
+    .whoop-badge { width: 38px; height: 38px; border-radius: 11px; background: var(--neo-accent-grad); color: #fff; display: grid; place-items: center; font-weight: 900; flex-shrink: 0; font-size: 12px; }
+
+    /* Payments */
+    .pay-tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .pay-tab { flex: 1; min-width: 140px; }
+    .pay-tab.active { box-shadow: var(--neo-inset-sm); color: var(--neo-accent); border-color: var(--neo-accent); }
+    .amt-grid { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .amt-btn { padding: 8px 14px; border-radius: 10px; border: 1.5px solid #D6DEEE; background: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: 0.15s; }
+    .amt-btn.active { background: var(--neo-accent-grad); color: #fff; border-color: transparent; }
+    .usdt-box { background: rgba(16,185,129,0.08); border: 1.5px solid #10B981; border-radius: 14px; padding: 15px; margin-bottom: 14px; }
+    .qr-box { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 14px; border-radius: 14px; box-shadow: var(--neo-inset-sm); margin: 12px 0; }
+    .qr-box img { width: 136px; height: 136px; border-radius: 10px; background: #fff; padding: 6px; object-fit: contain; }
+
+    .pill { padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; display: inline-block; }
+    .p-Pending, .p-Open { background: #FEF3C7; color: #B45309; }
+    .p-Approved, .p-Completed, .p-Replied, .p-Delivered { background: #DCFCE7; color: #15803D; }
+    .p-In_Progress { background: #E0F2FE; color: #0369A1; }
+    .p-Rejected, .p-Cancelled, .p-Closed { background: #FEE2E2; color: #B91C1C; }
+
+    /* DARK ORGANIC DELIVERY ANALYTICS */
+    .dark-panel { background: #0E0B1A; color: #F1F5F9; border-radius: 22px; padding: 24px; border: 1px solid #231D3A; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .dk-grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0; }
+    .dk-card { background: #161229; border: 1px solid #272042; border-radius: 14px; padding: 14px; }
+    .dk-val { font-size: 22px; font-weight: 900; color: #fff; margin: 6px 0 2px; }
+    .dk-bar { height: 4px; border-radius: 99px; background: #272042; margin-top: 8px; overflow: hidden; }
+    .dk-bar span { display: block; height: 100%; border-radius: 99px; }
+    .dk-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 12px; }
+    .dk-tbl th { text-align: left; padding: 9px 8px; color: #94A3B8; font-size: 10.5px; text-transform: uppercase; border-bottom: 1px solid #272042; }
+    .dk-tbl td { padding: 10px 8px; border-bottom: 1px solid #1E1935; font-weight: 600; }
+
+    /* Mobile Bottom Navigation Bar */
+    .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--neo-bg); border-top: 1px solid #D6DEEE; box-shadow: 0 -6px 20px rgba(16,24,40,0.08); z-index: 900; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; align-items: center; }
+    .m-tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; color: var(--neo-muted); padding: 6px 10px; border-radius: 10px; cursor: pointer; }
+    .m-tab.active { color: var(--neo-accent); background: rgba(217,119,6,0.08); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.72); backdrop-filter: blur(6px); display: none; place-items: center; padding: 18px; z-index: 1000; }
+    .modal-box { background: #0F172A; color: #F8FAFC; border: 1px solid #334155; border-radius: 18px; max-width: 520px; width: 100%; padding: 24px; }
+    .toast { position: fixed; bottom: 76px; right: 20px; padding: 11px 17px; border-radius: 11px; background: #1A202C; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,0.22); display: none; z-index: 1100; }
+
+    html, body { max-width: 100%; overflow-x: hidden; }
+    .main { min-width: 0; width: 100%; }
+    @media (max-width: 900px) {
+      .order-layout { grid-template-columns: 1fr !important; gap: 14px; }
+      .sidebar { display: none !important; }
+      body.logged-in .mobile-nav { display: flex !important; }
+      .main { padding: 12px 12px 90px; max-width: 100vw; }
+      .topbar { margin-bottom: 14px; gap: 8px; }
+      .topbar-brand { display: flex !important; }
+      .wallet-chip { padding: 6px 10px; font-size: 12.5px; }
+      .grid-4 { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+      .neo-card { padding: 15px; border-radius: 16px; }
+      .kpi-val { font-size: 20px; margin: 6px 0 2px; }
+      .kpi-lbl { font-size: 10px; }
+      .plat-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .plat-card { padding: 10px 9px; font-size: 12px; gap: 7px; }
+      .stepper { flex-wrap: nowrap; overflow-x: auto; padding: 10px 12px; gap: 8px; -webkit-overflow-scrolling: touch; }
+      .step-item { flex-shrink: 0; font-size: 11.5px; }
+      .eng-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .svc-opt { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .pay-tabs { gap: 7px; }
+      .pay-tab { min-width: 0; flex: 1 1 auto; padding: 8px 10px; font-size: 12px; }
+      .dark-panel { padding: 16px 12px; border-radius: 16px; }
+      .dk-grid-6 { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .dk-val { font-size: 18px; }
+      .act-row { padding: 11px 12px; gap: 8px; }
+      .cat-desktop-tbl { display: none !important; }
+      .cat-mobile-list { display: block !important; }
+      .plat-chip { padding: 7px 10px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ONE-TIME TERMS & REFUND POLICY POPUP -->
+<div id="termsModal" class="modal-bg">
+  <div class="modal-box">
+    <div style="font-size:11px;font-weight:800;color:#60A5FA;text-transform:uppercase;letter-spacing:0.06em">Mandatory Service Disclosure</div>
+    <h2 style="font-size:20px;font-weight:800;margin:4px 0 12px">Terms, Privacy & Refund Policy</h2>
+    <div style="background:rgba(239,68,68,0.12);border:1px solid #EF4444;border-radius:12px;padding:12px;font-size:12.5px;color:#FECACA;line-height:1.55;margin-bottom:14px">
+      <ul style="padding-left:16px">
+        <li>You pay only for delivered quantities. Undelivered or cancelled orders are refunded to your platform wallet automatically.</li>
+        <li>Wallet deposits cannot be withdrawn back to bank, UPI, card, or crypto wallets.</li>
+        <li>Campaigns begin after a mandatory 24-hour (1 day) intake scheduling window.</li>
+      </ul>
+    </div>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#E2E8F0;cursor:pointer;margin-bottom:16px">
+      <input id="termsChk" type="checkbox" checked style="margin-top:3px;width:16px;height:16px;accent-color:#D97706" />
+      <span>I understand that refunds go to my platform wallet only and I accept the Terms of Service and Refund Policy.</span>
+    </label>
+    <button class="neo-btn neo-btn-primary" style="width:100%" onclick="acceptTerms()">I Understand & Accept</button>
+  </div>
+</div>
+
+<!-- AUTH GATE -->
+<div id="authGate">
+  <div class="neo-card" style="width:100%;max-width:410px">
+    <div style="text-align:center">
+      <div class="brand-icon" id="authLogo" style="margin:0 auto 12px;width:50px;height:50px;font-size:21px">C</div>
+      <h2 id="authBrand" style="font-size:22px;font-weight:900;color:var(--neo-heading)">ClipPulse</h2>
+      <p id="authTagline" style="font-size:12.5px;color:var(--neo-muted);margin-top:3px">Multi-Platform Organic Pacing Engine</p>
+    </div>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="neo-btn neo-btn-primary" onclick="switchAuth('login')">Sign In</button>
+      <button id="tabReg" class="neo-btn" onclick="switchAuth('reg')">Create Account</button>
+    </div>
+    <label class="lbl">Username</label>
+    <input id="aUser" class="neo-inset" placeholder="Enter username" />
+    <div id="regEmailWrap" style="display:none">
+      <label class="lbl">Email Address</label>
+      <input id="aEmail" class="neo-inset" type="email" placeholder="name@domain.com" />
+      <label class="lbl">Referral Code (Optional)</label>
+      <input id="aRefCode" class="neo-inset" placeholder="Enter invite code if you have one" style="text-transform:uppercase" />
+    </div>
+    <label class="lbl">Password</label>
+    <input id="aPass" class="neo-inset" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')submitAuth()" />
+    <button id="authSubmitBtn" class="neo-btn neo-btn-primary" style="width:100%;margin-top:16px" onclick="submitAuth()">Sign In</button>
+    <p id="authErr" style="color:var(--neo-danger);font-size:12px;font-weight:600;margin-top:10px;text-align:center"></p>
+  </div>
+</div>
+
+<!-- USER SHELL -->
+<div id="userShell" class="shell" style="display:none">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon" id="sbIcon">C</div><div class="brand-name" id="sbName">ClipPulse</div></div>
+    <div class="nav-item active" data-v="dash" onclick="go('dash')"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</div>
+    <div class="nav-item" data-v="newOrder" onclick="go('newOrder')"><svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Order</div>
+    <div class="nav-item" data-v="catalog" onclick="go('catalog')"><svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Services Catalog</div>
+    <div class="nav-item" data-v="orders" onclick="go('orders')"><svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Orders</div>
+    <div class="nav-item" data-v="wallet" onclick="go('wallet')"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Add Funds</div>
+    <div class="nav-item" data-v="txns" onclick="go('txns')"><svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Transactions</div>
+    <div class="nav-item" data-v="refer" onclick="go('refer')"><svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>Refer & Earn</div>
+    <div class="nav-item" data-v="support" onclick="go('support')"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Support</div>
+    <div class="nav-item" data-v="profile" onclick="go('profile')"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div>
+    <div style="margin-top:auto;padding-top:14px"><button class="neo-btn" style="width:100%" onclick="logoutUser()">Sign Out</button></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-icon" id="mbIcon" style="width:32px;height:32px;font-size:14px">C</div>
+        <div style="font-size:14px;font-weight:900;color:var(--neo-heading)" id="mbName">ClipPulse</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="wallet-chip" onclick="go('wallet')" style="cursor:pointer"><span>₹<span id="topBal">0.00</span></span><span style="font-size:11px;color:var(--neo-muted);font-weight:600">Wallet</span></div>
+        <button class="neo-btn neo-btn-primary" style="padding:8px 13px;font-size:12.5px" onclick="go('wallet')">+ Add Funds</button>
+      </div>
+    </div>
+
+    <!-- 1. DASHBOARD -->
+    <section id="dash" class="view active">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div>
+          <h1 style="font-size:23px;font-weight:900;color:var(--neo-heading)">Welcome back, <span id="heroUser">Member</span></h1>
+          <p style="font-size:12.5px;color:var(--neo-muted)">Real-time overview across all 24 organic pacing platforms.</p>
+        </div>
+        <span class="badge-pill b-live"><span class="dot"></span> System Operational</span>
+      </div>
+
+      <!-- Horizontal Platform Quick Slider (All 24 Platforms) -->
+      <div class="plat-wrap" id="dashSlider"></div>
+
+      <div class="grid-4">
+        <div class="neo-card"><span class="badge-pill b-live"><span class="dot"></span> LIVE</span><div class="kpi-val">₹<span id="kpiBal">0.00</span></div><div class="kpi-lbl">Available Balance</div></div>
+        <div class="neo-card"><span class="badge-pill b-pace">PACING</span><div class="kpi-val" id="kpiActive">0</div><div class="kpi-lbl">Active Deliveries</div></div>
+        <div class="neo-card"><span class="badge-pill b-ok">100%</span><div class="kpi-val" id="kpiDone">0</div><div class="kpi-lbl">Fulfilled Campaigns</div></div>
+        <div class="neo-card"><span class="badge-pill b-q">QUEUED</span><div class="kpi-val" id="kpiQueued">0</div><div class="kpi-lbl">Intake Queue</div></div>
+      </div>
+
+      <div class="neo-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="font-size:15.5px;font-weight:800;color:var(--neo-heading)">Recent Activity (Click any order for Organic Delivery Analytics)</h3>
+          <button class="neo-btn" style="padding:6px 12px;font-size:12px" onclick="go('orders')">View All</button>
+        </div>
+        <div id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- 2. NEW ORDER (5-STEP MULTI-PLATFORM FLOW) -->
+    <section id="newOrder" class="view">
+      <div style="margin-bottom:14px">
+        <h1 style="font-size:23px;font-weight:900;color:var(--neo-heading)">New order</h1>
+        <p style="font-size:12.5px;color:var(--neo-muted)">Choose from 24 platforms and 124 organic pacing services.</p>
+      </div>
+
+      <div class="stepper">
+        <div class="step-item active" id="st1" onclick="setStep(1)"><span class="step-num">1</span>Platform</div>
+        <span style="color:#CBD5E1">—</span>
+        <div class="step-item" id="st2" onclick="setStep(2)"><span class="step-num">2</span>Service & Link</div>
+        <span style="color:#CBD5E1">—</span>
+        <div class="step-item" id="st3" onclick="setStep(3)"><span class="step-num">3</span>Amount & Engagement</div>
+        <span style="color:#CBD5E1">—</span>
+        <div class="step-item" id="st4" onclick="setStep(4)"><span class="step-num">4</span>Delivery</div>
+        <span style="color:#CBD5E1">—</span>
+        <div class="step-item" id="st5" onclick="setStep(5)"><span class="step-num">5</span>Review</div>
+      </div>
+
+      <div class="order-layout">
+        <div class="neo-card">
+          <!-- STEP 1: PLATFORM -->
+          <div id="stepPane1">
+            <div style="font-size:11px;font-weight:800;color:var(--neo-accent);text-transform:uppercase">Step 1 of 5</div>
+            <h2 style="font-size:19px;font-weight:900;margin:2px 0 4px">Select Platform (24 Supported)</h2>
+            <p style="font-size:12.5px;color:var(--neo-muted);margin-bottom:10px">Choose the target platform for your organic pacing campaign.</p>
+            <div id="platGrid"></div>
+            <div style="margin-top:16px;text-align:right"><button class="neo-btn neo-btn-primary" onclick="setStep(2)">Continue</button></div>
+          </div>
+
+          <!-- STEP 2: SERVICE & LINK -->
+          <div id="stepPane2" style="display:none">
+            <div style="font-size:11px;font-weight:800;color:var(--neo-accent);text-transform:uppercase">Step 2 of 5</div>
+            <h2 style="font-size:19px;font-weight:900;margin:2px 0 4px">Service and link — <span id="step2Plat">Whop</span></h2>
+            <p style="font-size:12.5px;color:var(--neo-muted);margin-bottom:12px">Choose an organic service, then paste your public link.</p>
+            <div id="svcRadioList"></div>
+            <label class="lbl" style="margin-top:16px">Campaign / Video Link</label>
+            <input id="oLink" class="neo-inset" placeholder="https://..." />
+            <div style="display:flex;justify-content:space-between;margin-top:16px">
+              <button class="neo-btn" onclick="setStep(1)">Back</button>
+              <button class="neo-btn neo-btn-primary" onclick="setStep(3)">Continue</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: AMOUNT & ENGAGEMENT -->
+          <div id="stepPane3" style="display:none">
+            <div style="font-size:11px;font-weight:800;color:var(--neo-accent);text-transform:uppercase">Step 3 of 5</div>
+            <h2 style="font-size:19px;font-weight:900;margin:2px 0 12px">How much, and how?</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+              <div class="svc-opt selected" id="modeStd" onclick="setOrderMode('standard')"><div><b>Standard order</b><div style="font-size:11px;color:var(--neo-muted)">Spread along organic S-curve</div></div></div>
+              <div class="svc-opt" id="modeCus" onclick="setOrderMode('custom')"><div><b>Custom schedule</b><div style="font-size:11px;color:var(--neo-muted)">Uneven batches every 15-20 min</div></div></div>
+            </div>
+            <label class="lbl">Quantity (Views / Streams / Members)</label>
+            <input id="oViews" class="neo-inset" type="number" value="1000" oninput="recalcOrder()" />
+            <div id="viewsHint" style="font-size:11px;color:var(--neo-muted);margin-top:4px">Min 100</div>
+
+            <div style="margin-top:16px;font-size:13px;font-weight:800">Engagement (recommended)</div>
+            <div style="background:rgba(16,185,129,0.1);border:1px solid #10B981;color:#065F46;padding:9px 12px;border-radius:10px;font-size:12px;margin-top:8px">
+              Organic ratios applied. Likes, comments, shares and saves arrive naturally after views.
+            </div>
+            <div class="preset-row">
+              <button class="preset-btn" id="prLight" onclick="applyPreset('light')">Light</button>
+              <button class="preset-btn active" id="prRec" onclick="applyPreset('rec')">Recommended (BEST)</button>
+              <button class="preset-btn" id="prViral" onclick="applyPreset('viral')">Viral push</button>
+              <button class="preset-btn" id="prNone" onclick="applyPreset('none')">Views only</button>
+            </div>
+
+            <div class="eng-row">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px"><input id="chkLikes" type="checkbox" checked onchange="recalcOrder()" />Likes</label>
+              <div style="display:flex;align-items:center;gap:8px"><input id="pctLikes" class="neo-inset" style="width:74px;padding:6px 8px" type="number" step="0.1" value="5" oninput="recalcOrder()" /><span>% = <b id="cntLikes">50</b></span><b id="costLikes" style="min-width:60px;text-align:right">₹0.00</b></div>
+            </div>
+            <div class="eng-row">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px"><input id="chkComms" type="checkbox" checked onchange="recalcOrder()" />Comments</label>
+              <div style="display:flex;align-items:center;gap:8px"><input id="pctComms" class="neo-inset" style="width:74px;padding:6px 8px" type="number" step="0.1" value="0.5" oninput="recalcOrder()" /><span>% = <b id="cntComms">5</b></span><b id="costComms" style="min-width:60px;text-align:right">₹0.00</b></div>
+            </div>
+            <div class="eng-row">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px"><input id="chkShares" type="checkbox" checked onchange="recalcOrder()" />Shares / Reposts</label>
+              <div style="display:flex;align-items:center;gap:8px"><input id="pctShares" class="neo-inset" style="width:74px;padding:6px 8px" type="number" step="0.1" value="1" oninput="recalcOrder()" /><span>% = <b id="cntShares">10</b></span><b id="costShares" style="min-width:60px;text-align:right">₹0.00</b></div>
+            </div>
+            <div class="eng-row">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px"><input id="chkSaves" type="checkbox" checked onchange="recalcOrder()" />Saves</label>
+              <div style="display:flex;align-items:center;gap:8px"><input id="pctSaves" class="neo-inset" style="width:74px;padding:6px 8px" type="number" step="0.1" value="1" oninput="recalcOrder()" /><span>% = <b id="cntSaves">10</b></span><b id="costSaves" style="min-width:60px;text-align:right">₹0.00</b></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;margin-top:16px">
+              <button class="neo-btn" onclick="setStep(2)">Back</button>
+              <button class="neo-btn neo-btn-primary" onclick="setStep(4)">Continue</button>
+            </div>
+          </div>
+
+          <!-- STEP 4: DELIVERY -->
+          <div id="stepPane4" style="display:none">
+            <div style="font-size:11px;font-weight:800;color:var(--neo-accent);text-transform:uppercase">Step 4 of 5</div>
+            <h2 style="font-size:19px;font-weight:900;margin:2px 0 8px">Delivery schedule</h2>
+            <div style="background:rgba(217,119,6,0.1);border:1px solid var(--neo-accent);color:#92400E;padding:11px 14px;border-radius:12px;font-size:12.5px;font-weight:600;margin-bottom:14px">
+              Intake Scheduling Notice: All campaigns require a mandatory 1 Day (24-hour) warm-up queue before delivery begins.
+            </div>
+            <label class="lbl">Delivery Span (After 24h Start Queue)</label>
+            <select id="oDays" class="neo-inset" onchange="recalcOrder()">
+              <option value="1 Day" selected>Organic Pacing — 1 Day (24h Start Wait)</option>
+              <option value="2 Days">Sustained Pacing — 2 Days (24h Start Wait)</option>
+              <option value="3 Days">Extended Pacing — 3 Days (24h Start Wait)</option>
+            </select>
+            <div style="display:flex;justify-content:space-between;margin-top:16px">
+              <button class="neo-btn" onclick="setStep(3)">Back</button>
+              <button class="neo-btn neo-btn-primary" onclick="setStep(5)">Review Order</button>
+            </div>
+          </div>
+
+          <!-- STEP 5: REVIEW -->
+          <div id="stepPane5" style="display:none">
+            <div style="font-size:11px;font-weight:800;color:var(--neo-accent);text-transform:uppercase">Step 5 of 5</div>
+            <h2 style="font-size:19px;font-weight:900;margin:2px 0 12px">Review & Confirm</h2>
+            <div id="reviewBox" style="padding:14px;border-radius:14px;box-shadow:var(--neo-inset-sm);font-size:13px;line-height:1.7"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:16px">
+              <button class="neo-btn" onclick="setStep(4)">Back</button>
+              <button class="neo-btn neo-btn-primary" onclick="submitOrder()">Pay & Launch Campaign</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: ORDER SUMMARY -->
+        <div class="neo-card" style="position:sticky;top:20px">
+          <h3 style="font-size:16px;font-weight:900;margin-bottom:12px">Order summary</h3>
+          <div class="sum-line"><span style="color:var(--neo-muted)">Platform</span><b id="sumPlat">Whop</b></div>
+          <div class="sum-line"><span style="color:var(--neo-muted)">Service</span><b id="sumSvc" style="text-align:right;max-width:170px">-</b></div>
+          <div class="sum-line"><span style="color:var(--neo-muted)">Delivery</span><b id="sumDel">Organic · 1 Day</b></div>
+          <hr style="border:none;border-top:1px solid #D6DEEE;margin:12px 0" />
+          <div id="sumBreakdown"></div>
+          <hr style="border:none;border-top:1px solid #D6DEEE;margin:12px 0" />
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span style="font-weight:800">Total</span>
+            <span style="font-size:24px;font-weight:900;color:var(--neo-heading)">₹<span id="sumTotal">0.00</span></span>
+          </div>
+          <div id="sumWalletNote" style="font-size:11.5px;color:var(--neo-muted);margin:6px 0 14px"></div>
+          <button class="neo-btn neo-btn-primary" style="width:100%" onclick="nextStepOrSubmit()">Continue</button>
+          <p style="font-size:11px;color:var(--neo-muted);margin-top:10px;line-height:1.5">You only pay for what is delivered: anything undelivered or cancelled is refunded to your wallet automatically.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SERVICES CATALOG (ALL 124 SERVICES) -->
+    <section id="catalog" class="view">
+      <div class="neo-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div>
+            <h2 style="font-size:20px;font-weight:900">Services Catalog</h2>
+            <p style="font-size:12px;color:var(--neo-muted)">Browse all 24 platforms and 124 organic pacing services.</p>
+          </div>
+          <input id="catSearch" class="neo-inset" style="max-width:260px" placeholder="Search service or platform..." oninput="renderCatalog()" />
+        </div>
+        <div class="plat-wrap" id="catPlatFilter" style="margin-bottom:8px"></div>
+        <div class="tbl-wrap cat-desktop-tbl">
+          <table>
+            <thead><tr><th>ID</th><th>Service Name</th><th>Platform</th><th>Price / 1K</th><th>Min / Max</th><th>Action</th></tr></thead>
+            <tbody id="catBody"></tbody>
+          </table>
+        </div>
+        <div class="cat-mobile-list" id="catMobileList"></div>
+      </div>
+    </section>
+
+    <!-- 4. ORDERS -->
+    <section id="orders" class="view">
+      <div class="neo-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+          <h2 style="font-size:20px;font-weight:900">Order History</h2>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <button class="neo-btn" style="padding:6px 11px;font-size:12px" onclick="filterOrders('ALL')">All</button>
+            <button class="neo-btn" style="padding:6px 11px;font-size:12px" onclick="filterOrders('Pending')">Pending</button>
+            <button class="neo-btn" style="padding:6px 11px;font-size:12px" onclick="filterOrders('In_Progress')">In Progress</button>
+            <button class="neo-btn" style="padding:6px 11px;font-size:12px" onclick="filterOrders('Completed')">Completed</button>
+            <button class="neo-btn" style="padding:6px 11px;font-size:12px" onclick="filterOrders('Cancelled')">Cancelled</button>
+          </div>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+    </section>
+
+    <!-- 5. DARK ORGANIC DELIVERY ANALYTICS -->
+    <section id="orderDetail" class="view">
+      <div style="margin-bottom:14px"><button class="neo-btn" onclick="go('orders')">Back to Orders</button></div>
+      <div class="dark-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <h2 style="font-size:21px;font-weight:900;color:#C084FC">Organic Delivery</h2>
+              <span id="odStatus" class="pill p-Completed">COMPLETED</span>
+            </div>
+            <p id="odSub" style="font-size:12.5px;color:#94A3B8;margin-top:4px">Organic pacing graph · uneven batches, engagement follows each batch</p>
+          </div>
+          <div id="odCancelWrap"></div>
+        </div>
+
+        <div class="dk-grid-6" id="odKpis"></div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:16px" class="order-layout">
+          <div class="dk-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <b style="font-size:14px">Views & engagement over time</b>
+              <div style="display:flex;gap:6px">
+                <button class="btn-ok" style="background:#A855F7" onclick="renderOdChart('batch')">Per batch</button>
+                <button class="btn-ok" style="background:#272042" onclick="renderOdChart('total')">Running total</button>
+              </div>
+            </div>
+            <svg id="odSvg" width="100%" height="190" viewBox="0 0 560 190" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="dk-card">
+            <b style="font-size:14px">Engagement mix</b>
+            <div id="odMix" style="margin-top:14px;font-size:13px;line-height:2"></div>
+          </div>
+        </div>
+
+        <div class="dk-card" style="margin-top:16px">
+          <b style="font-size:14px">Batch schedule (Starts 24h after order intake)</b>
+          <div style="overflow-x:auto">
+            <table class="dk-tbl">
+              <thead><tr><th>Scheduled Time</th><th>Views</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Saves</th><th>Total Eng.</th><th>Rate</th><th>Status</th></tr></thead>
+              <tbody id="odBatchBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ADD FUNDS (INSTANT PAY + UPI QR + CRYPTO USDT) -->
+    <section id="wallet" class="view">
+      <div class="neo-card" style="max-width:680px;margin-bottom:20px">
+        <h2 style="font-size:20px;font-weight:900">Add Funds</h2>
+        <p style="font-size:12.5px;color:var(--neo-muted);margin:3px 0 14px">Minimum INR deposit is ₹<span id="minInrTop">200</span>. Minimum USDT deposit is $10.</p>
+
+        <div class="pay-tabs">
+          <button id="tRzp" class="neo-btn pay-tab" onclick="switchPay('rzp')">Instant Pay (UPI / Cards)</button>
+          <button id="tUpi" class="neo-btn pay-tab active" onclick="switchPay('upi')">UPI QR (0% Fee)</button>
+          <button id="tUsdt" class="neo-btn pay-tab" onclick="switchPay('usdt')">Crypto (USDT)</button>
+        </div>
+
+        <!-- INSTANT PAY -->
+        <div id="pRzp" style="display:none">
+          <div class="amt-grid">
+            <button class="amt-btn active" onclick="setInrAmt('rzpAmt',200,this)">₹200</button>
+            <button class="amt-btn" onclick="setInrAmt('rzpAmt',500,this)">₹500</button>
+            <button class="amt-btn" onclick="setInrAmt('rzpAmt',1000,this)">₹1000</button>
+            <button class="amt-btn" onclick="setInrAmt('rzpAmt',2500,this)">₹2500</button>
+            <button class="amt-btn" onclick="setInrAmt('rzpAmt',5000,this)">₹5000</button>
+          </div>
+          <label class="lbl">Amount in Rupees (Min ₹<span id="minInr2">200</span>)</label>
+          <input id="rzpAmt" class="neo-inset" type="number" value="200" min="200" />
+          <button class="neo-btn neo-btn-primary" style="width:100%;margin-top:14px;padding:12px" onclick="payInstant()">Pay Now (UPI / Cards / NetBanking)</button>
+        </div>
+
+        <!-- UPI QR (ONLY QR CODE, NO UPI ADDRESS) -->
+        <div id="pUpi">
+          <div class="amt-grid">
+            <button class="amt-btn active" onclick="setInrAmt('upiAmt',200,this)">₹200</button>
+            <button class="amt-btn" onclick="setInrAmt('upiAmt',500,this)">₹500</button>
+            <button class="amt-btn" onclick="setInrAmt('upiAmt',1000,this)">₹1000</button>
+            <button class="amt-btn" onclick="setInrAmt('upiAmt',2500,this)">₹2500</button>
+            <button class="amt-btn" onclick="setInrAmt('upiAmt',5000,this)">₹5000</button>
+          </div>
+          <label class="lbl">Amount in Rupees (Min ₹<span id="minInr1">200</span>)</label>
+          <input id="upiAmt" class="neo-inset" type="number" value="200" min="200" />
+          <div class="qr-box" style="justify-content:center;text-align:center">
+            <img id="uUpiQr" alt="Scan UPI QR" />
+            <div style="flex:1;min-width:170px;text-align:left">
+              <div style="font-size:12px;font-weight:800;color:var(--neo-heading)">Scan Official UPI QR Code</div>
+              <p style="font-size:12px;color:var(--neo-muted);margin-top:4px;line-height:1.5">Scan with any UPI app (GPay, PhonePe, Paytm, BHIM), complete payment, and enter your 12-digit UTR below.</p>
+            </div>
+          </div>
+          <label class="lbl">12-Digit UTR / Reference Number</label>
+          <input id="upiUtr" class="neo-inset" placeholder="Enter 12-digit UTR number after payment" />
+          <button class="neo-btn neo-btn-primary" style="width:100%;margin-top:14px;padding:12px" onclick="submitUpiDeposit()">Submit UPI Deposit</button>
+        </div>
+
+        <!-- CRYPTO USDT (QR + WALLET ADDRESS) -->
+        <div id="pUsdt" style="display:none">
+          <div class="usdt-box">
+            <div style="font-size:13.5px;font-weight:900;color:#065F46;margin-bottom:6px">USDT (<span id="uNetTitle">TRC-20</span>) Deposit Instructions</div>
+            <ul style="font-size:12px;color:#064E3B;padding-left:16px;line-height:1.65">
+              <li>Minimum deposit is <b>$10.00 USDT</b> (₹<span id="uMinInr">900</span> INR).</li>
+              <li>Fixed exchange rate: <b>1 USDT = ₹<span id="uRateLbl">90</span>.00 INR</b>.</li>
+              <li>Only send via <b id="uNetWarn">TRC-20 (Tron)</b>. Other networks will result in permanent loss.</li>
+            </ul>
+            <div class="qr-box" style="background:#fff;box-shadow:none;border:1px solid #A7F3D0;margin-top:10px">
+              <img id="uCryptoQr" alt="USDT QR" />
+              <div style="flex:1;min-width:170px">
+                <div style="font-size:10.5px;font-weight:800;color:#059669">OFFICIAL WALLET ADDRESS</div>
+                <div id="uCryptoAddr" style="font-family:monospace;font-size:12px;font-weight:800;word-break:break-all;margin:5px 0 8px"></div>
+                <button class="neo-btn" style="padding:6px 12px;font-size:12px" onclick="copyText(settings.cryptoAddress,'USDT address copied.')">Copy Address</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:6px">Choose Deposit Amount</div>
+          <div class="amt-grid" id="usdtPresets"></div>
+          <label class="lbl">Amount in Rupees (INR)</label>
+          <input id="usdtInrInput" class="neo-inset" type="number" value="900" oninput="syncUsdtFromInr()" />
+          <div id="usdtEqLbl" style="font-size:12px;font-weight:700;color:#059669;margin-top:5px">≈ $10.00 USDT</div>
+          <label class="lbl">Transaction Hash (TXID)</label>
+          <input id="usdtHash" class="neo-inset" placeholder="Paste blockchain TXID after sending USDT" />
+          <button class="neo-btn neo-btn-primary" style="width:100%;margin-top:14px;padding:12px" onclick="submitUsdtDeposit()">Submit USDT Payment</button>
+        </div>
+      </div>
+
+      <div class="neo-card" style="max-width:680px">
+        <h3 style="font-size:16px;font-weight:800">Recent Deposits</h3>
+        <div id="depList"></div>
+      </div>
+    </section>
+
+    <!-- 7. TRANSACTIONS LEDGER -->
+    <section id="txns" class="view">
+      <div class="neo-card">
+        <h2 style="font-size:20px;font-weight:900;margin-bottom:10px">Transactions Ledger</h2>
+        <div id="txnList"></div>
+      </div>
+    </section>
+
+    <!-- 8. REFER & EARN -->
+    <section id="refer" class="view">
+      <div class="grid-4" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+        <div class="neo-card"><div class="kpi-lbl">Commission Rate</div><div class="kpi-val" style="color:var(--neo-accent)"><span id="rPct">10</span>%</div><div style="font-size:11.5px;color:var(--neo-muted)">Per approved deposit</div></div>
+        <div class="neo-card"><div class="kpi-lbl">Total Invited</div><div class="kpi-val" id="rCount">0</div><div style="font-size:11.5px;color:var(--neo-muted)">Registered via your code</div></div>
+        <div class="neo-card"><div class="kpi-lbl">Total Earned</div><div class="kpi-val" style="color:var(--neo-emerald)">₹<span id="rEarned">0.00</span></div><div style="font-size:11.5px;color:var(--neo-muted)">Credited directly to wallet</div></div>
+      </div>
+
+      <div class="neo-card" style="max-width:680px;margin-bottom:18px">
+        <h2 style="font-size:19px;font-weight:900">Your Referral Code & Invite Link</h2>
+        <p style="font-size:12.5px;color:var(--neo-muted);margin:5px 0 14px;line-height:1.5">Share your code or invite link. Whenever an invited user completes a wallet deposit, your commission is credited automatically to your balance.</p>
+        <label class="lbl">Your Unique Referral Code</label>
+        <div style="display:flex;gap:8px">
+          <input id="myRefCode" class="neo-inset" readonly style="font-family:monospace;font-weight:800;letter-spacing:1.5px" />
+          <button class="neo-btn neo-btn-primary" onclick="copyText(document.getElementById('myRefCode').value,'Referral code copied.')">Copy Code</button>
+        </div>
+        <label class="lbl">Your Invite Link</label>
+        <div style="display:flex;gap:8px">
+          <input id="myRefLink" class="neo-inset" readonly style="font-size:12px" />
+          <button class="neo-btn" onclick="copyText(document.getElementById('myRefLink').value,'Invite link copied.')">Copy Link</button>
+        </div>
+      </div>
+
+      <div class="neo-card" style="max-width:680px">
+        <h3 style="font-size:16px;font-weight:800">Commission History</h3>
+        <div id="myRefHistory"></div>
+      </div>
+    </section>
+
+    <!-- 9. SUPPORT SYSTEM -->
+    <section id="support" class="view">
+      <div class="grid-4" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <div class="neo-card"><div class="kpi-lbl">Phone Support</div><div id="supPhone" style="font-size:18px;font-weight:900;margin-top:6px">+91 98765 43210</div></div>
+        <div class="neo-card"><div class="kpi-lbl">Email Support</div><div id="supEmail" style="font-size:18px;font-weight:900;margin-top:6px">support@clippulse.online</div></div>
+      </div>
+      <div class="neo-card" style="max-width:660px;margin-bottom:18px">
+        <h2 style="font-size:19px;font-weight:900">Open Support Ticket</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label class="lbl">Category</label><select id="tCat" class="neo-inset"><option>Order Issue</option><option>Payment / Deposit</option><option>Referral Inquiry</option><option>General Inquiry</option></select></div>
+          <div><label class="lbl">Order ID (Optional)</label><input id="tOrd" class="neo-inset" placeholder="e.g. CP12345" /></div>
+        </div>
+        <label class="lbl">Subject</label>
+        <input id="tSub" class="neo-inset" placeholder="Brief summary of your issue" />
+        <label class="lbl">Message</label>
+        <textarea id="tMsg" class="neo-inset" rows="3" placeholder="Describe your issue in detail..."></textarea>
+        <label class="lbl">Attachment / Screenshot URL (Optional)</label>
+        <input id="tAtt" class="neo-inset" placeholder="https://..." />
+        <button class="neo-btn neo-btn-primary" style="margin-top:14px" onclick="submitTicket()">Submit Ticket</button>
+      </div>
+      <div class="neo-card" style="max-width:660px">
+        <h3 style="font-size:16px;font-weight:800">My Support Tickets</h3>
+        <div id="myTickets"></div>
+      </div>
+    </section>
+
+    <!-- 10. PROFILE -->
+    <section id="profile" class="view">
+      <div class="neo-card" style="max-width:560px">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+          <div class="brand-icon" id="profAvatar" style="width:52px;height:52px;font-size:21px">U</div>
+          <div>
+            <h2 id="profName" style="font-size:20px;font-weight:900">@user</h2>
+            <p id="profEmail" style="font-size:12.5px;color:var(--neo-muted)">user@clippulse.online</p>
+          </div>
+        </div>
+        <div class="act-row" onclick="go('catalog')"><div><b>Services Catalog</b><div style="font-size:12px;color:var(--neo-muted)">Browse all 24 platforms & 124 services</div></div><span style="font-weight:800;color:var(--neo-accent)">Open</span></div>
+        <div class="act-row" onclick="go('txns')"><div><b>Transactions</b><div style="font-size:12px;color:var(--neo-muted)">View deposits, order charges & bonuses</div></div><span style="font-weight:800;color:var(--neo-accent)">Open</span></div>
+        <div class="act-row" onclick="go('refer')"><div><b>Refer & Earn</b><div style="font-size:12px;color:var(--neo-muted)">Invite friends and earn deposit commission</div></div><span style="font-weight:800;color:var(--neo-accent)">Open</span></div>
+        <div class="act-row" onclick="go('support')"><div><b>Support Desk</b><div style="font-size:12px;color:var(--neo-muted)">Open a ticket or view support contacts</div></div><span style="font-weight:800;color:var(--neo-accent)">Open</span></div>
+        <button class="neo-btn" style="width:100%;margin-top:18px;color:var(--neo-danger)" onclick="logoutUser()">Sign Out</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MOBILE BOTTOM NAVIGATION BAR -->
+<nav class="mobile-nav" id="mobileNav">
+  <div class="m-tab active" data-v="dash" onclick="go('dash')"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Home</span></div>
+  <div class="m-tab" data-v="newOrder" onclick="go('newOrder')"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>New Order</span></div>
+  <div class="m-tab" data-v="orders" onclick="go('orders')"><svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>Orders</span></div>
+  <div class="m-tab" data-v="wallet" onclick="go('wallet')"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Wallet</span></div>
+  <div class="m-tab" data-v="profile" onclick="go('profile')"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// FRESH BUILD — Paste your NEW Google Apps Script Web App URL here when ready
+const DEFAULT_SHEET_URL = '';
+const AUTO_SYNC_MS = 15000;
+
+const PLAT_ICONS = {"ClipAffiliates": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#246BFD\"></rect> <circle cx=\"12\" cy=\"12\" r=\"5\" stroke=\"#FFFFFF\" stroke-width=\"2\"></circle> </svg>", "Clipstake": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#F59E0B\"></rect> <path d=\"M12 4L15.5 10H8.5L12 4ZM7 12H17L12 20L7 12Z\" fill=\"#FFFFFF\"></path> </svg>", "Clipster": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#00D2FF\"></rect> <path d=\"M13 4L6 14H12L11 20L18 10H12L13 4Z\" fill=\"#0F172A\"></path> </svg>", "Content Rewards": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#10B981\"></rect> <path d=\"M12 5L14.2 9.5L19 10.2L15.5 13.6L16.3 18.5L12 16.2L7.7 18.5L8.5 13.6L5 10.2L9.8 9.5L12 5Z\" fill=\"#FFFFFF\"></path> </svg>", "Crosswave": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#6366F1\"></rect> <path d=\"M6 14C8 10 10 10 12 14C14 18 16 18 18 14\" stroke=\"#FFFFFF\" stroke-width=\"2.5\" stroke-linecap=\"round\"></path> </svg>", "Genni": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#246BFD\"></rect> <circle cx=\"12\" cy=\"12\" r=\"5\" stroke=\"#FFFFFF\" stroke-width=\"2\"></circle> </svg>", "Overlap AI": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#246BFD\"></rect> <circle cx=\"12\" cy=\"12\" r=\"5\" stroke=\"#FFFFFF\" stroke-width=\"2\"></circle> </svg>", "Whop": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#FF5A00\"></rect> <path d=\"M5.5 8H8.5L10.2 14.5L11.8 8H14.2L15.8 14.5L17.5 8H20.5L17.8 17H14.8L13 11.5L11.2 17H8.2L5.5 8Z\" fill=\"#FFFFFF\"></path> </svg>", "Facebook": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#1877F2\"></rect> <path d=\"M15 8H13.2C12.4 8 12.2 8.4 12.2 9V10.5H15L14.6 13H12.2V19H9.6V13H7.5V10.5H9.6V8.6C9.6 6.5 10.9 5.4 12.8 5.4C13.7 5.4 14.5 5.5 15 5.6V8Z\" fill=\"#FFFFFF\"></path> </svg>", "Instagram": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <defs> <linearGradient id=\"igGrad\" x1=\"0%\" y1=\"100%\" x2=\"100%\" y2=\"0%\"> <stop offset=\"0%\" stop-color=\"#FFD600\"></stop> <stop offset=\"25%\" stop-color=\"#FF0069\"></stop> <stop offset=\"50%\" stop-color=\"#D300C5\"></stop> <stop offset=\"100%\" stop-color=\"#7638FA\"></stop> </linearGradient> </defs> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"url(#igGrad)\"></rect> <rect x=\"5.5\" y=\"5.5\" width=\"13\" height=\"13\" rx=\"3.5\" stroke=\"#FFFFFF\" stroke-width=\"1.6\"></rect> <circle cx=\"12\" cy=\"12\" r=\"3.2\" stroke=\"#FFFFFF\" stroke-width=\"1.6\"></circle> <circle cx=\"15.8\" cy=\"8.2\" r=\"0.9\" fill=\"#FFFFFF\"></circle> </svg>", "Kick": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#0A0A0A\"></rect> <path d=\"M7 6H10V10.5L13.8 6H17.5L12.5 12L18 18H14.2L10 13.5V18H7V6Z\" fill=\"#53FC18\"></path> </svg>", "LinkedIn": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#0A66C2\"></rect> <path d=\"M7 6.5C7 7.3 6.3 8 5.5 8C4.7 8 4 7.3 4 6.5C4 5.7 4.7 5 5.5 5C6.3 5 7 5.7 7 6.5ZM4.2 9.5H6.8V18H4.2V9.5ZM13.8 9.5C12.4 9.5 11.5 10.2 11.1 11V9.5H8.6V18H11.2V13.8C11.2 12.7 12 11.8 13.1 11.8C14.2 11.8 14.9 12.6 14.9 13.7V18H17.5V13.3C17.5 11 16.1 9.5 13.8 9.5Z\" fill=\"#FFFFFF\"></path> </svg>", "Pinterest": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#246BFD\"></rect> <circle cx=\"12\" cy=\"12\" r=\"5\" stroke=\"#FFFFFF\" stroke-width=\"2\"></circle> </svg>", "Reddit": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#246BFD\"></rect> <circle cx=\"12\" cy=\"12\" r=\"5\" stroke=\"#FFFFFF\" stroke-width=\"2\"></circle> </svg>", "Snapchat": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#FFFC00\"></rect> <path d=\"M12 6C9.8 6 8.5 7.5 8.5 9.5C8.5 10.5 8.8 11.2 8.8 11.5C8.5 11.6 8 11.9 7.6 12.3C7.3 12.7 7.6 13 8 13C8.4 13 8.7 12.8 9 12.6C9.2 13.3 9.7 14 10.5 14.3C10.1 14.6 9.3 14.8 8.5 15C8 15.1 8 15.6 8.5 15.7C9.5 15.9 10.5 15.8 11.2 15.5C11.5 15.9 11.8 16 12 16C12.2 16 12.5 15.9 12.8 15.5C13.5 15.8 14.5 15.9 15.5 15.7C16 15.6 16 15.1 15.5 15C14.7 14.8 13.9 14.6 13.5 14.3C14.3 14 14.8 13.3 15 12.6C15.3 12.8 15.6 13 16 13C16.4 13 16.7 12.7 16.4 12.3C16 11.9 15.5 11.6 15.2 11.5C15.2 11.2 15.5 10.5 15.5 9.5C15.5 7.5 14.2 6 12 6Z\" fill=\"#000000\"></path> </svg>", "SoundCloud": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#246BFD\"></rect> <circle cx=\"12\" cy=\"12\" r=\"5\" stroke=\"#FFFFFF\" stroke-width=\"2\"></circle> </svg>", "Spotify": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#1ED760\"></rect> <path d=\"M6.5 9.5C10 8.5 14 8.7 17.5 10.8M7.5 12.5C10.5 11.6 13.8 11.8 16.5 13.5M8.5 15.5C11 14.7 13.5 14.9 15.5 16.2\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\"></path> </svg>", "Telegram": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#24A1DE\"></rect> <path d=\"M6 11.8L16.5 7.5C17 7.3 17.5 7.7 17.3 8.2L15.4 17.2C15.2 17.8 14.5 18 14 17.6L11.2 15.3L9.8 16.6C9.6 16.8 9.3 16.7 9.2 16.5L8.6 13.5L15 9.5L7.2 13.1L6 11.8Z\" fill=\"#FFFFFF\"></path> </svg>", "Threads": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#246BFD\"></rect> <circle cx=\"12\" cy=\"12\" r=\"5\" stroke=\"#FFFFFF\" stroke-width=\"2\"></circle> </svg>", "TikTok": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#000000\"></rect> <path d=\"M14.5 6C15.2 7.2 16.4 8 18 8.2V11C16.8 11 15.6 10.6 14.5 9.8V14.5C14.5 17 12.5 19 10 19C7.5 19 5.5 17 5.5 14.5C5.5 12 7.5 10 10 10C10.5 10 11 10.1 11.5 10.3V13C11 12.7 10.5 12.6 10 12.6C9 12.6 8.1 13.5 8.1 14.5C8.1 15.5 9 16.4 10 16.4C11 16.4 11.9 15.5 11.9 14.5V6H14.5Z\" fill=\"#FFFFFF\"></path> </svg>", "Twitch": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#9146FF\"></rect> <path d=\"M6.5 6L5 9.5V17H8.5V19.5H11L13.5 17H16L19 14V6H6.5ZM17.5 13L15 15.5H12.5L10 18V15.5H7.5V7.5H17.5V13ZM15.5 9.5H14V13H15.5V9.5ZM12 9.5H10.5V13H12V9.5Z\" fill=\"#FFFFFF\"></path> </svg>", "Twitter": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#000000\"></rect> <path d=\"M6.5 6L11.5 12.8L6.5 18H7.7L12.1 13.6L15.5 18H18.5L13.2 10.9L18 6H16.8L12.6 10.1L9.5 6H6.5Z\" fill=\"#FFFFFF\"></path> </svg>", "WhatsApp": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#246BFD\"></rect> <circle cx=\"12\" cy=\"12\" r=\"5\" stroke=\"#FFFFFF\" stroke-width=\"2\"></circle> </svg>", "YouTube": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\"> <rect width=\"24\" height=\"24\" rx=\"6\" fill=\"#FF0000\"></rect> <path d=\"M10 9L15 12L10 15V9Z\" fill=\"#FFFFFF\"></path> </svg>"};
+const PLAT_GROUPS = [{"title": "Clipping campaigns", "platforms": ["ClipAffiliates", "Clipstake", "Clipster", "Content Rewards", "Crosswave", "Genni", "Overlap AI", "Whop"]}, {"title": "Social media", "platforms": ["Facebook", "Instagram", "Kick", "LinkedIn", "Pinterest", "Reddit", "Snapchat", "SoundCloud", "Spotify", "Telegram", "Threads", "TikTok", "Twitch", "Twitter", "WhatsApp", "YouTube"]}];
+function pIcon(name){ return '<span class="plat-ico">' + (PLAT_ICONS[name] || '') + '</span>'; }
+const PLATFORMS = ["ClipAffiliates", "Clipstake", "Clipster", "Content Rewards", "Crosswave", "Facebook", "Genni", "Instagram", "Kick", "LinkedIn", "Overlap AI", "Pinterest", "Reddit", "Snapchat", "SoundCloud", "Spotify", "Telegram", "Threads", "TikTok", "Twitch", "Twitter", "WhatsApp", "Whop", "YouTube"];
+const DEFAULT_SERVICES = [{"id": "158", "platform": "ClipAffiliates", "name": "ClipAffiliates — Instagram Clip Views", "min": 100, "max": 2147483647, "rate": 0.65, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "164", "platform": "ClipAffiliates", "name": "ClipAffiliates — X / Twitter Clip Views", "min": 10, "max": 100000000, "rate": 7.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "155", "platform": "ClipAffiliates", "name": "ClipAffiliates — TikTok Clip Views", "min": 100, "max": 10000000, "rate": 8.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "167", "platform": "ClipAffiliates", "name": "ClipAffiliates — Facebook Clip Views", "min": 1, "max": 1000000000, "rate": 13.05, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "161", "platform": "ClipAffiliates", "name": "ClipAffiliates — YouTube Clip Views", "min": 100, "max": 4000000, "rate": 281.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "123", "platform": "Clipstake", "name": "Clipstake — Instagram Clip Views", "min": 100, "max": 2147483647, "rate": 0.65, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "133", "platform": "Clipstake", "name": "Clipstake — X / Twitter Clip Views", "min": 10, "max": 100000000, "rate": 7.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "118", "platform": "Clipstake", "name": "Clipstake — TikTok Clip Views", "min": 100, "max": 10000000, "rate": 8.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "138", "platform": "Clipstake", "name": "Clipstake — Facebook Clip Views", "min": 1, "max": 1000000000, "rate": 13.05, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "128", "platform": "Clipstake", "name": "Clipstake — YouTube Clip Views", "min": 100, "max": 4000000, "rate": 281.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "121", "platform": "Clipster", "name": "Clipster — Instagram Clip Views", "min": 100, "max": 2147483647, "rate": 0.65, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "131", "platform": "Clipster", "name": "Clipster — X / Twitter Clip Views", "min": 10, "max": 100000000, "rate": 7.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "116", "platform": "Clipster", "name": "Clipster — TikTok Clip Views", "min": 100, "max": 10000000, "rate": 8.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "136", "platform": "Clipster", "name": "Clipster — Facebook Clip Views", "min": 1, "max": 1000000000, "rate": 13.05, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "126", "platform": "Clipster", "name": "Clipster — YouTube Clip Views", "min": 100, "max": 4000000, "rate": 281.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "122", "platform": "Content Rewards", "name": "Content Rewards — Instagram Clip Views", "min": 100, "max": 2147483647, "rate": 0.65, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "132", "platform": "Content Rewards", "name": "Content Rewards — X / Twitter Clip Views", "min": 10, "max": 100000000, "rate": 7.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "117", "platform": "Content Rewards", "name": "Content Rewards — TikTok Clip Views", "min": 100, "max": 10000000, "rate": 8.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "137", "platform": "Content Rewards", "name": "Content Rewards — Facebook Clip Views", "min": 1, "max": 1000000000, "rate": 13.05, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "127", "platform": "Content Rewards", "name": "Content Rewards — YouTube Clip Views", "min": 100, "max": 4000000, "rate": 281.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "124", "platform": "Crosswave", "name": "Crosswave — Instagram Clip Views", "min": 100, "max": 2147483647, "rate": 0.65, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "134", "platform": "Crosswave", "name": "Crosswave — X / Twitter Clip Views", "min": 10, "max": 100000000, "rate": 7.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "119", "platform": "Crosswave", "name": "Crosswave — TikTok Clip Views", "min": 100, "max": 10000000, "rate": 8.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "139", "platform": "Crosswave", "name": "Crosswave — Facebook Clip Views", "min": 1, "max": 1000000000, "rate": 13.05, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "129", "platform": "Crosswave", "name": "Crosswave — YouTube Clip Views", "min": 100, "max": 4000000, "rate": 281.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "31", "platform": "Facebook", "name": "Facebook Views — Cheapest", "min": 1, "max": 1000000000, "rate": 13.05, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "27", "platform": "Facebook", "name": "Facebook Likes — Cheapest", "min": 10, "max": 10000000, "rate": 54.25, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "29", "platform": "Facebook", "name": "Facebook Followers — Cheapest", "min": 10, "max": 1000000, "rate": 81.9, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "26", "platform": "Facebook", "name": "Facebook Shares — Cheapest", "min": 100, "max": 500000, "rate": 90.9, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "30", "platform": "Facebook", "name": "Facebook Followers — Non-Drop", "min": 10, "max": 1000000, "rate": 93.4, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "28", "platform": "Facebook", "name": "Facebook Likes — Non-Drop", "min": 10, "max": 50000, "rate": 113.4, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "32", "platform": "Facebook", "name": "Facebook Comments — Cheapest", "min": 5, "max": 300, "rate": 2925.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "159", "platform": "Genni", "name": "Genni — Instagram Clip Views", "min": 100, "max": 2147483647, "rate": 0.65, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "165", "platform": "Genni", "name": "Genni — X / Twitter Clip Views", "min": 10, "max": 100000000, "rate": 7.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "156", "platform": "Genni", "name": "Genni — TikTok Clip Views", "min": 100, "max": 10000000, "rate": 8.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "168", "platform": "Genni", "name": "Genni — Facebook Clip Views", "min": 1, "max": 1000000000, "rate": 13.05, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "162", "platform": "Genni", "name": "Genni — YouTube Clip Views", "min": 100, "max": 4000000, "rate": 281.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "46", "platform": "Instagram", "name": "Instagram Views — Cheapest", "min": 100, "max": 2147483647, "rate": 0.65, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "41", "platform": "Instagram", "name": "Instagram Shares — Cheapest", "min": 10, "max": 10000000, "rate": 6.75, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "47", "platform": "Instagram", "name": "Instagram Saves — Cheapest", "min": 5, "max": 300000, "rate": 29.25, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "45", "platform": "Instagram", "name": "Instagram Likes — Non-Drop", "min": 10, "max": 1000000, "rate": 95.4, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "44", "platform": "Instagram", "name": "Instagram Likes — Cheapest", "min": 10, "max": 1000000, "rate": 105.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "42", "platform": "Instagram", "name": "Instagram Followers — Cheapest", "min": 1, "max": 1000000, "rate": 742.5, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "43", "platform": "Instagram", "name": "Instagram Followers — Non-Drop", "min": 1, "max": 1000000, "rate": 742.5, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "48", "platform": "Instagram", "name": "Instagram Comments — Cheapest", "min": 5, "max": 25000, "rate": 1431.55, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "78", "platform": "Kick", "name": "Kick Views — Cheapest", "min": 100, "max": 1000000, "rate": 329.4, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "79", "platform": "Kick", "name": "Kick Followers — Cheapest", "min": 10, "max": 20000, "rate": 1282.9, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "80", "platform": "Kick", "name": "Kick Followers — Non-Drop", "min": 10, "max": 20000, "rate": 1282.9, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "99", "platform": "LinkedIn", "name": "LinkedIn Likes — Cheapest", "min": 1, "max": 100000, "rate": 3240.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "100", "platform": "LinkedIn", "name": "LinkedIn Likes — Non-Drop", "min": 5, "max": 100000, "rate": 5148.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "102", "platform": "LinkedIn", "name": "LinkedIn Followers — Cheapest", "min": 5, "max": 100000, "rate": 6435.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "103", "platform": "LinkedIn", "name": "LinkedIn Followers — Non-Drop", "min": 5, "max": 100000, "rate": 6435.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "101", "platform": "LinkedIn", "name": "LinkedIn Comments — Cheapest", "min": 10, "max": 10000, "rate": 11245.5, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "104", "platform": "LinkedIn", "name": "LinkedIn Shares — Cheapest", "min": 50, "max": 1000, "rate": 19012.5, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "160", "platform": "Overlap AI", "name": "Overlap AI — Instagram Clip Views", "min": 100, "max": 2147483647, "rate": 0.65, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "166", "platform": "Overlap AI", "name": "Overlap AI — X / Twitter Clip Views", "min": 10, "max": 100000000, "rate": 7.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "157", "platform": "Overlap AI", "name": "Overlap AI — TikTok Clip Views", "min": 100, "max": 10000000, "rate": 8.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "169", "platform": "Overlap AI", "name": "Overlap AI — Facebook Clip Views", "min": 1, "max": 1000000000, "rate": 13.05, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "163", "platform": "Overlap AI", "name": "Overlap AI — YouTube Clip Views", "min": 100, "max": 4000000, "rate": 281.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "88", "platform": "Pinterest", "name": "Pinterest Likes — Cheapest", "min": 5, "max": 10000, "rate": 3061.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "86", "platform": "Pinterest", "name": "Pinterest Followers — Cheapest", "min": 10, "max": 15000, "rate": 4401.35, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "87", "platform": "Pinterest", "name": "Pinterest Followers — Non-Drop", "min": 10, "max": 10000, "rate": 4564.35, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "89", "platform": "Pinterest", "name": "Pinterest Saves — Cheapest", "min": 10, "max": 5000, "rate": 5668.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "97", "platform": "Reddit", "name": "Reddit Views — Cheapest", "min": 20, "max": 1000000, "rate": 585.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "98", "platform": "Reddit", "name": "Reddit Shares — Cheapest", "min": 20, "max": 1000000, "rate": 585.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "95", "platform": "Reddit", "name": "Reddit Followers — Cheapest", "min": 10, "max": 10000, "rate": 1647.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "96", "platform": "Reddit", "name": "Reddit Followers — Non-Drop", "min": 10, "max": 10000, "rate": 1647.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "92", "platform": "Snapchat", "name": "Snapchat Likes — Cheapest", "min": 10, "max": 10000, "rate": 2872.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "93", "platform": "Snapchat", "name": "Snapchat Likes — Non-Drop", "min": 10, "max": 10000, "rate": 2872.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "90", "platform": "Snapchat", "name": "Snapchat Followers — Cheapest", "min": 10, "max": 1000, "rate": 12627.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "91", "platform": "Snapchat", "name": "Snapchat Followers — Non-Drop", "min": 10, "max": 1000, "rate": 12627.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "94", "platform": "Snapchat", "name": "Snapchat Views — Cheapest", "min": 1, "max": 10000, "rate": 15372.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "109", "platform": "SoundCloud", "name": "SoundCloud Plays — Cheapest", "min": 500, "max": 100000000, "rate": 189.95, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "105", "platform": "SoundCloud", "name": "SoundCloud Followers — Cheapest", "min": 10, "max": 10000, "rate": 10912.5, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "106", "platform": "SoundCloud", "name": "SoundCloud Followers — Non-Drop", "min": 10, "max": 10000, "rate": 10912.5, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "107", "platform": "SoundCloud", "name": "SoundCloud Likes — Cheapest", "min": 10, "max": 100000, "rate": 10912.5, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "108", "platform": "SoundCloud", "name": "SoundCloud Likes — Non-Drop", "min": 10, "max": 100000, "rate": 10912.5, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "62", "platform": "Spotify", "name": "Spotify Plays — Cheapest", "min": 500, "max": 10000000, "rate": 45.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "63", "platform": "Spotify", "name": "Spotify Plays — Non-Drop", "min": 500, "max": 10000000, "rate": 45.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "64", "platform": "Spotify", "name": "Spotify Followers — Cheapest", "min": 100, "max": 1000000, "rate": 73.15, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "65", "platform": "Spotify", "name": "Spotify Followers — Non-Drop", "min": 100, "max": 1000000, "rate": 73.15, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "66", "platform": "Spotify", "name": "Spotify Saves — Cheapest", "min": 20, "max": 1000000, "rate": 110.7, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "58", "platform": "Telegram", "name": "Telegram Views — Cheapest", "min": 10, "max": 50000, "rate": 0.45, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "56", "platform": "Telegram", "name": "Telegram Members — Cheapest", "min": 1, "max": 50000, "rate": 19.15, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "57", "platform": "Telegram", "name": "Telegram Members — Non-Drop", "min": 1, "max": 50000, "rate": 19.15, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "61", "platform": "Telegram", "name": "Telegram Shares — Cheapest", "min": 10, "max": 100000, "rate": 22.5, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "76", "platform": "Threads", "name": "Threads Likes — Cheapest", "min": 10, "max": 5000, "rate": 956.7, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "74", "platform": "Threads", "name": "Threads Followers — Cheapest", "min": 10, "max": 10000, "rate": 1841.4, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "77", "platform": "Threads", "name": "Threads Shares — Cheapest", "min": 10, "max": 3000, "rate": 2745.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "75", "platform": "Threads", "name": "Threads Comments — Cheapest", "min": 5, "max": 500, "rate": 7650.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "33", "platform": "TikTok", "name": "TikTok Views — Cheapest", "min": 100, "max": 10000000, "rate": 8.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "37", "platform": "TikTok", "name": "TikTok Shares — Cheapest", "min": 10, "max": 2147483647, "rate": 28.15, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "40", "platform": "TikTok", "name": "TikTok Saves — Cheapest", "min": 10, "max": 1000000, "rate": 30.2, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "38", "platform": "TikTok", "name": "TikTok Likes — Cheapest", "min": 10, "max": 100000, "rate": 327.6, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "39", "platform": "TikTok", "name": "TikTok Likes — Non-Drop", "min": 10, "max": 100000, "rate": 327.6, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "35", "platform": "TikTok", "name": "TikTok Followers — Cheapest", "min": 5, "max": 100000, "rate": 737.05, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "36", "platform": "TikTok", "name": "TikTok Followers — Non-Drop", "min": 10, "max": 1000000, "rate": 1164.15, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "34", "platform": "TikTok", "name": "TikTok Comments — Cheapest", "min": 10, "max": 50000, "rate": 2780.1, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "110", "platform": "Twitch", "name": "Twitch Followers — Cheapest", "min": 20, "max": 1000000, "rate": 17.55, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "111", "platform": "Twitch", "name": "Twitch Followers — Non-Drop", "min": 20, "max": 1000000, "rate": 23.4, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "112", "platform": "Twitch", "name": "Twitch Views — Cheapest", "min": 10, "max": 10000000, "rate": 51.75, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "53", "platform": "Twitter", "name": "Twitter Views — Cheapest", "min": 10, "max": 100000000, "rate": 7.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "51", "platform": "Twitter", "name": "Twitter Likes — Cheapest", "min": 10, "max": 20000, "rate": 205.9, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "49", "platform": "Twitter", "name": "Twitter Followers — Cheapest", "min": 10, "max": 2000000, "rate": 409.55, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "52", "platform": "Twitter", "name": "Twitter Likes — Non-Drop", "min": 100, "max": 10000, "rate": 548.45, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "50", "platform": "Twitter", "name": "Twitter Followers — Non-Drop", "min": 10, "max": 200000, "rate": 2196.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "54", "platform": "Twitter", "name": "Twitter Reposts — Cheapest", "min": 50, "max": 1000, "rate": 2390.65, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "55", "platform": "Twitter", "name": "Twitter Comments — Cheapest", "min": 5, "max": 100, "rate": 5625.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "82", "platform": "WhatsApp", "name": "WhatsApp Followers — Cheapest", "min": 10, "max": 10000, "rate": 180.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "84", "platform": "WhatsApp", "name": "WhatsApp Likes — Cheapest", "min": 10, "max": 100000, "rate": 573.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "85", "platform": "WhatsApp", "name": "WhatsApp Likes — Non-Drop", "min": 10, "max": 100000, "rate": 573.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "83", "platform": "WhatsApp", "name": "WhatsApp Followers — Non-Drop", "min": 10, "max": 100000, "rate": 888.6, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "120", "platform": "Whop", "name": "Whop — Instagram Clip Views", "min": 100, "max": 2147483647, "rate": 0.65, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "130", "platform": "Whop", "name": "Whop — X / Twitter Clip Views", "min": 10, "max": 100000000, "rate": 7.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "115", "platform": "Whop", "name": "Whop — TikTok Clip Views", "min": 100, "max": 10000000, "rate": 8.8, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "135", "platform": "Whop", "name": "Whop — Facebook Clip Views", "min": 1, "max": 1000000000, "rate": 13.05, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "125", "platform": "Whop", "name": "Whop — YouTube Clip Views", "min": 100, "max": 4000000, "rate": 281.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "73", "platform": "YouTube", "name": "YouTube Shares — Cheapest", "min": 100, "max": 100000, "rate": 104.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "67", "platform": "YouTube", "name": "YouTube Views — Cheapest", "min": 100, "max": 4000000, "rate": 281.3, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "68", "platform": "YouTube", "name": "YouTube Likes — Cheapest", "min": 10, "max": 100000, "rate": 540.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "69", "platform": "YouTube", "name": "YouTube Likes — Non-Drop", "min": 10, "max": 100000, "rate": 540.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "70", "platform": "YouTube", "name": "YouTube Comments — Cheapest", "min": 10, "max": 1000, "rate": 5490.0, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "71", "platform": "YouTube", "name": "YouTube Subscribers — Cheapest", "min": 10, "max": 100000, "rate": 11694.15, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}, {"id": "72", "platform": "YouTube", "name": "YouTube Subscribers — Non-Drop", "min": 10, "max": 100000, "rate": 11694.15, "likeRate": 800, "commentRate": 3500, "shareRate": 400, "saveRate": 500}];
+
+const THEMES = {
+  amber: { accent:'#D97706', hover:'#EA580C', glow:'rgba(217,119,6,0.35)' },
+  indigo: { accent:'#4F46E5', hover:'#6366F1', glow:'rgba(79,70,229,0.35)' },
+  emerald: { accent:'#059669', hover:'#10B981', glow:'rgba(5,150,105,0.35)' },
+  cyan: { accent:'#0284C7', hover:'#06B6D4', glow:'rgba(2,132,199,0.35)' },
+  rose: { accent:'#E11D48', hover:'#F43F5E', glow:'rgba(225,29,72,0.35)' }
+};
+const KEYS = {
+  URL:'clippulse_v3_url', SETTINGS:'clippulse_v3_settings', SERVICES:'clippulse_v3_services',
+  DEPOSITS:'clippulse_v3_deposits', ORDERS:'clippulse_v3_orders', USERS:'clippulse_v3_users',
+  TICKETS:'clippulse_v3_tickets', REFERRALS:'clippulse_v3_referrals', SESSION:'clippulse_v3_session', TERMS:'clippulse_v3_terms'
+};
+const SHEET_URL = DEFAULT_SHEET_URL || localStorage.getItem(KEYS.URL) || '';
+
+let authMode = 'login', currentUser = null, currentStep = 1, selectedPlatform = 'Whop', selectedSvcId = '', orderFilter = 'ALL', activeOrder = null;
+let isSyncing = false, syncTimer = null, currentView = 'dash', activePayTab = 'rzp', catalogPlat = 'ALL';
+
+let settings = JSON.parse(localStorage.getItem(KEYS.SETTINGS) || JSON.stringify({
+  appName:'ClipPulse', tagline:'Multi-Platform Organic Pacing Engine',
+  supportPhone:'+91 98765 43210', supportEmail:'support@clippulse.online',
+  theme:'amber', accentHex:'#D97706', upiEnabled:true, upiQrUrl:'', minInr:200,
+  rzpEnabled:false, rzpKeyId:'', cryptoEnabled:true, cryptoNetwork:'TRC-20 (Tron)',
+  cryptoAddress:'TKARSHx4fmxCudFYYjdAGrE8uJTttbEi7E', cryptoQrUrl:'', usdRate:90,
+  refEnabled:true, refCommissionPct:10
+}));
+
+let services = JSON.parse(localStorage.getItem(KEYS.SERVICES) || 'null') || DEFAULT_SERVICES;
+let deposits = JSON.parse(localStorage.getItem(KEYS.DEPOSITS) || '[]');
+let orders = JSON.parse(localStorage.getItem(KEYS.ORDERS) || '[]');
+let users = JSON.parse(localStorage.getItem(KEYS.USERS) || '[]');
+let tickets = JSON.parse(localStorage.getItem(KEYS.TICKETS) || '[]');
+let referrals = JSON.parse(localStorage.getItem(KEYS.REFERRALS) || '[]');
+
+function esc(str){ return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; clearTimeout(window._toastT); window._toastT=setTimeout(()=>t.style.display='none',3000); }
+function copyText(txt,msg){ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt||'').then(()=>toast(msg)).catch(()=>toast(msg)); else toast(msg); }
+
+async function postSheet(payload){
+  if(!SHEET_URL) return { ok: true, localOnly: true };
+  const res = await fetch(SHEET_URL, { method:'POST', redirect:'follow', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify(payload) });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  if(data && data.ok === false) throw new Error(data.error || 'Server rejected request.');
+  return data;
+}
+
+function applyBranding(){
+  const n = settings.appName || 'ClipPulse';
+  document.title = n + ' — Organic Pacing Panel';
+  ['authBrand','sbName','mbName'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=n; });
+  ['authLogo','sbIcon','mbIcon'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=n[0].toUpperCase(); });
+  document.getElementById('authTagline').textContent = settings.tagline || '';
+  document.getElementById('supPhone').textContent = settings.supportPhone || '+91 98765 43210';
+  document.getElementById('supEmail').textContent = settings.supportEmail || 'support@clippulse.online';
+  const t = THEMES[settings.theme];
+  const hex = t ? t.accent : (settings.accentHex || '#D97706'), hov = t ? t.hover : hex, glow = t ? t.glow : (hex+'55');
+  document.documentElement.style.setProperty('--neo-accent', hex);
+  document.documentElement.style.setProperty('--neo-accent-hover', hov);
+  document.documentElement.style.setProperty('--neo-accent-grad', `linear-gradient(135deg,${hex} 0%,${hov} 100%)`);
+  document.documentElement.style.setProperty('--neo-accent-glow', glow);
+}
+
+async function syncSheet(silent = true){
+  if(!SHEET_URL || isSyncing) return;
+  isSyncing = true;
+  try {
+    const res = await fetch(SHEET_URL + '?action=all&_t=' + Date.now(), { cache:'no-store', redirect:'follow' });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if(data.settings){ settings={...settings,...data.settings}; localStorage.setItem(KEYS.SETTINGS,JSON.stringify(settings)); }
+    if(data.services?.length){ services=data.services; localStorage.setItem(KEYS.SERVICES,JSON.stringify(services)); }
+    if(data.deposits){ deposits=data.deposits; localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits)); }
+    if(data.orders){ orders=data.orders; localStorage.setItem(KEYS.ORDERS,JSON.stringify(orders)); }
+    if(data.users){ users=data.users; localStorage.setItem(KEYS.USERS,JSON.stringify(users)); }
+    if(data.tickets){ tickets=data.tickets; localStorage.setItem(KEYS.TICKETS,JSON.stringify(tickets)); }
+    if(data.referrals){ referrals=data.referrals; localStorage.setItem(KEYS.REFERRALS,JSON.stringify(referrals)); }
+    applyBranding();
+    if(currentUser){
+      refreshAll();
+      if(currentView === 'wallet') hydratePayments(true);
+      if(currentView === 'orderDetail' && activeOrder){
+        const updated = orders.find(x => String(x.id) === String(activeOrder.id));
+        if(updated) openOrderDetail(updated.id, true);
+      }
+    }
+  } catch { if(!silent) toast('Sync failed. Retrying automatically...'); }
+  finally { isSyncing = false; }
+}
+
+function startAutoSync(){ stopAutoSync(); syncTimer = setInterval(() => { if(document.visibilityState === 'visible') syncSheet(true); }, AUTO_SYNC_MS); }
+function stopAutoSync(){ if(syncTimer){ clearInterval(syncTimer); syncTimer = null; } }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') syncSheet(true); });
+window.addEventListener('focus', () => { syncSheet(true); });
+
+function acceptTerms(){
+  if(!document.getElementById('termsChk').checked) return toast('Please accept the Terms & Refund Policy.');
+  localStorage.setItem(KEYS.TERMS, '1');
+  document.getElementById('termsModal').style.display = 'none';
+}
+function switchAuth(m){
+  authMode=m; document.getElementById('regEmailWrap').style.display=m==='reg'?'block':'none';
+  document.getElementById('tabLogin').classList.toggle('neo-btn-primary',m==='login');
+  document.getElementById('tabReg').classList.toggle('neo-btn-primary',m==='reg');
+  document.getElementById('authSubmitBtn').textContent=m==='login'?'Sign In':'Create Account';
+  document.getElementById('authErr').textContent='';
+}
+async function submitAuth(){
+  const u=document.getElementById('aUser').value.trim(), p=document.getElementById('aPass').value.trim(), e=document.getElementById('aEmail').value.trim();
+  const refIn = document.getElementById('aRefCode').value.trim().toUpperCase();
+  if(!u||!p){ document.getElementById('authErr').textContent='Username and password are required.'; return; }
+  document.getElementById('authErr').textContent='';
+  let f = users.find(x=>String(x.username).toLowerCase()===u.toLowerCase());
+  if(authMode==='login'){
+    if(!f){
+      f={username:u,email:u+'@clippulse.online',password:p,balance:0,refCode:u.slice(0,4).toUpperCase()+Math.floor(1000+Math.random()*9000),referredBy:'',refEarned:0};
+      users.push(f); localStorage.setItem(KEYS.USERS,JSON.stringify(users));
+      postSheet({action:'registerUser',user:f}).catch(()=>{});
+    }
+  } else {
+    if(f){ document.getElementById('authErr').textContent='Username already registered.'; return; }
+    f={username:u,email:e||(u+'@clippulse.online'),password:p,balance:0,referredByCode:refIn};
+    try {
+      const res = await postSheet({action:'registerUser',user:f});
+      f.refCode = res.refCode || (u.slice(0,4).toUpperCase()+Math.floor(1000+Math.random()*9000));
+      f.referredBy = res.referredBy || '';
+      f.refEarned = 0;
+      users.push(f); localStorage.setItem(KEYS.USERS,JSON.stringify(users));
+    } catch (err) {
+      document.getElementById('authErr').textContent = err.message || 'Network error creating account.';
+      return;
+    }
+  }
+  currentUser=f.username; localStorage.setItem(KEYS.SESSION,currentUser); enterApp();
+}
+function logoutUser(){
+  localStorage.removeItem(KEYS.SESSION); currentUser=null;
+  document.getElementById('userShell').style.display='none';
+  document.body.classList.remove('logged-in');
+  document.getElementById('authGate').style.display='grid';
+}
+function enterApp(){
+  document.getElementById('authGate').style.display='none';
+  document.getElementById('userShell').style.display='flex';
+  document.body.classList.add('logged-in');
+  if(!localStorage.getItem(KEYS.TERMS)) document.getElementById('termsModal').style.display='grid';
+  refreshAll(); syncSheet(true);
+}
+function getMe(){ return users.find(x=>String(x.username).toLowerCase()===String(currentUser||'').toLowerCase())||{username:currentUser,email:'',balance:0,refCode:'',refEarned:0}; }
+
+function go(id){
+  currentView = id;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.v===id));
+  document.querySelectorAll('.m-tab').forEach(n=>n.classList.toggle('active', n.dataset.v===id));
+  if(id==='newOrder'){ renderPlatGrid(); renderSvcRadios(); recalcOrder(); }
+  if(id==='wallet') hydratePayments(false);
+  if(id==='refer') renderReferrals();
+  if(id==='catalog') renderCatalog();
+  if(id==='txns') renderTxns();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function quickOrderPlatform(plat, svcId = ''){
+  selectedPlatform = plat;
+  selectedSvcId = svcId;
+  go('newOrder');
+  setStep(2);
+}
+
+function refreshAll(){
+  const me=getMe();
+  document.getElementById('topBal').textContent=Number(me.balance).toFixed(2);
+  document.getElementById('kpiBal').textContent=Number(me.balance).toFixed(2);
+  document.getElementById('heroUser').textContent=me.username;
+  document.getElementById('profName').textContent='@'+me.username;
+  document.getElementById('profEmail').textContent=me.email||'';
+  document.getElementById('profAvatar').textContent=(me.username||'U')[0].toUpperCase();
+
+  document.getElementById('dashSlider').innerHTML = PLATFORMS.map(p => `
+    <div class="plat-chip" onclick="quickOrderPlatform('${esc(p)}')">${pIcon(p)}<span>${esc(p)}</span></div>
+  `).join('');
+
+  const myO = orders.filter(o=>String(o.user).toLowerCase()===String(me.username).toLowerCase());
+  document.getElementById('kpiActive').textContent=myO.filter(o=>o.status==='In_Progress').length;
+  document.getElementById('kpiDone').textContent=myO.filter(o=>o.status==='Completed').length;
+  document.getElementById('kpiQueued').textContent=myO.filter(o=>o.status==='Pending').length;
+  document.getElementById('recentList').innerHTML = myO.length ? myO.slice(0,5).map(o=>{
+    const st = String(o.status || 'Pending');
+    return `
+    <div class="act-row" onclick="openOrderDetail('${esc(o.id)}')">
+      <div style="display:flex;gap:12px;align-items:center"><div class="whoop-badge">${esc(String(o.platform||'W').slice(0,2).toUpperCase())}</div><div><b>${esc(o.service)}</b><div style="font-size:12px;color:var(--neo-muted)">#${esc(o.id)} · <span class="pill p-${esc(st)}">${esc(st.replace('_',' '))}</span></div></div></div>
+      <b style="color:var(--neo-emerald)">+${Number(o.qty||0)}</b>
+    </div>`;
+  }).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:12px">No orders yet. Select any platform above or click "New Order".</p>';
+
+  try { renderPlatGrid(); } catch(e) {}
+  try { renderSvcRadios(); } catch(e) {}
+  try { recalcOrder(); } catch(e) {}
+  try { renderOrders(); } catch(e) {}
+  try { renderDeposits(); } catch(e) {}
+  try { renderTickets(); } catch(e) {}
+  try { renderReferrals(); } catch(e) {}
+  try { renderCatalog(); } catch(e) {}
+  try { renderTxns(); } catch(e) {}
+}
+
+/* SERVICES CATALOG */
+function renderCatalog(){
+  const q = (document.getElementById('catSearch')?.value || '').trim().toLowerCase();
+  document.getElementById('catPlatFilter').innerHTML = ['ALL', ...PLATFORMS].map(p => `
+    <div class="plat-chip ${catalogPlat===p?'active':''}" onclick="catalogPlat='${esc(p)}';renderCatalog()">${p==='ALL'?'All Platforms':(pIcon(p)+'<span>'+esc(p)+'</span>')}</div>
+  `).join('');
+  const filtered = services.filter(s => {
+    const matchPlat = catalogPlat === 'ALL' || s.platform === catalogPlat;
+    const matchQ = !q || s.name.toLowerCase().includes(q) || s.platform.toLowerCase().includes(q) || String(s.id).includes(q);
+    return matchPlat && matchQ;
+  });
+  document.getElementById('catBody').innerHTML = filtered.length ? filtered.map(s => `
+    <tr>
+      <td style="color:var(--neo-muted)">${esc(s.id)}</td>
+      <td><b>${esc(s.name)}</b></td>
+      <td><span class="cat-plat-cell">${pIcon(s.platform)}<span>${esc(s.platform)}</span></span></td>
+      <td style="color:var(--neo-emerald);font-weight:800">₹${Number(s.rate).toFixed(2)}</td>
+      <td style="font-size:11.5px;color:var(--neo-muted)">${Number(s.min).toLocaleString()} / ${Number(s.max).toLocaleString()}</td>
+      <td><button class="neo-btn neo-btn-primary" style="padding:5px 12px;font-size:11.5px" onclick="quickOrderPlatform('${esc(s.platform)}','${esc(s.id)}')">Order</button></td>
+    </tr>
+  `).join('') : '<tr><td colspan="6" style="color:var(--neo-muted)">No matching services found.</td></tr>';
+
+  const mList = document.getElementById('catMobileList');
+  if (mList) {
+    mList.innerHTML = filtered.length ? filtered.map(s => `
+      <div class="cat-m-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+          <span class="cat-plat-cell">${pIcon(s.platform)}<span>${esc(s.platform)}</span></span>
+          <span style="font-size:11px;color:var(--neo-muted);font-weight:700">#${esc(s.id)}</span>
+        </div>
+        <div style="font-size:13.5px;font-weight:800;color:var(--neo-heading);margin-bottom:8px">${esc(s.name)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <div style="font-size:15px;font-weight:900;color:var(--neo-emerald)">₹${Number(s.rate).toFixed(2)} <span style="font-size:10.5px;color:var(--neo-muted);font-weight:600">/ 1K</span></div>
+            <div style="font-size:11px;color:var(--neo-muted)">Min ${Number(s.min).toLocaleString()} · Max ${Number(s.max).toLocaleString()}</div>
+          </div>
+          <button class="neo-btn neo-btn-primary" style="padding:7px 14px;font-size:12px" onclick="quickOrderPlatform('${esc(s.platform)}','${esc(s.id)}')">Order</button>
+        </div>
+      </div>
+    `).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:10px">No matching services found.</p>';
+  }
+}
+
+/* TRANSACTIONS LEDGER */
+function renderTxns(){
+  const me = getMe();
+  const myDeps = deposits.filter(d=>String(d.user).toLowerCase()===String(me.username).toLowerCase()).map(d=>({ type:'Deposit', title:`${d.method} Deposit (#${d.id})`, amt:`+₹${Number(d.amount).toFixed(2)}`, color:'var(--neo-emerald)', status:d.status, time:d.time }));
+  const myOrds = orders.filter(o=>String(o.user).toLowerCase()===String(me.username).toLowerCase()).map(o=>({ type:'Order', title:`${o.service} (#${o.id})`, amt:`-₹${Number(o.charge).toFixed(2)}`, color:'var(--neo-danger)', status:o.status, time:o.time }));
+  const myRefs = referrals.filter(r=>String(r.referrer).toLowerCase()===String(me.username).toLowerCase()).map(r=>({ type:'Bonus', title:`Referral Bonus from @${r.referredUser}`, amt:`+₹${Number(r.commissionAmount).toFixed(2)}`, color:'var(--neo-emerald)', status:'Approved', time:r.time }));
+  const all = [...myDeps, ...myRefs, ...myOrds];
+  document.getElementById('txnList').innerHTML = all.length ? all.map(x => `
+    <div class="act-row" style="cursor:default">
+      <div><b>${esc(x.title)}</b><div style="font-size:11.5px;color:var(--neo-muted)">${esc(x.type)} · ${esc(x.time||'')}</div></div>
+      <div style="text-align:right"><b style="color:${x.color}">${esc(x.amt)}</b><div><span class="pill p-${esc(x.status)}">${esc(x.status.replace('_',' '))}</span></div></div>
+    </div>
+  `).join('') : '<p style="color:var(--neo-muted);font-size:13px">No transactions yet.</p>';
+}
+
+/* 5-STEP MULTI-PLATFORM ORDER BUILDER */
+function renderPlatGrid(){
+  document.getElementById('platGrid').innerHTML = PLAT_GROUPS.map(g => `
+    <div class="plat-group-lbl">${esc(g.title)}</div>
+    <div class="plat-grid">
+      ${g.platforms.map(p => `
+        <div class="plat-card ${p===selectedPlatform?'selected':''}" onclick="selectedPlatform='${esc(p)}';selectedSvcId='';renderPlatGrid();renderSvcRadios();recalcOrder()">${pIcon(p)}<span>${esc(p)}</span></div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+function getPlatformServices(){
+  const list = services.filter(s => (s.platform||'Whop') === selectedPlatform);
+  return list.length ? list : services;
+}
+function renderSvcRadios(){
+  const list = getPlatformServices();
+  if(!selectedSvcId || !list.find(s => String(s.id) === String(selectedSvcId))) selectedSvcId = list[0]?.id || '';
+  document.getElementById('step2Plat').textContent = selectedPlatform;
+  document.getElementById('svcRadioList').innerHTML = list.map(s=>`
+    <div class="svc-opt ${String(s.id)===String(selectedSvcId)?'selected':''}" onclick="selectedSvcId='${esc(s.id)}';renderSvcRadios();recalcOrder()">
+      <div><b>${esc(s.name)}</b><div style="font-size:11.5px;color:var(--neo-muted)">Min ${Number(s.min).toLocaleString()}${s.max?' · Max '+Number(s.max).toLocaleString():''}</div></div>
+      <b style="color:var(--neo-accent);white-space:nowrap">₹${Number(s.rate).toFixed(2)} / 1K</b>
+    </div>`).join('');
+}
+function setOrderMode(m){
+  document.getElementById('modeStd').classList.toggle('selected',m==='standard');
+  document.getElementById('modeCus').classList.toggle('selected',m==='custom');
+}
+function applyPreset(p){
+  ['prLight','prRec','prViral','prNone'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  const map={light:[2,0.2,0.5,0.5,'prLight'],rec:[5,0.5,1,1,'prRec'],viral:[8,1,2,2,'prViral'],none:[0,0,0,0,'prNone']}[p];
+  document.getElementById(map[4]).classList.add('active');
+  document.getElementById('chkLikes').checked=map[0]>0; document.getElementById('pctLikes').value=map[0];
+  document.getElementById('chkComms').checked=map[1]>0; document.getElementById('pctComms').value=map[1];
+  document.getElementById('chkShares').checked=map[2]>0; document.getElementById('pctShares').value=map[2];
+  document.getElementById('chkSaves').checked=map[3]>0; document.getElementById('pctSaves').value=map[3];
+  recalcOrder();
+}
+function getOrderCalc(){
+  const list = getPlatformServices();
+  const s = list.find(x => String(x.id) === String(selectedSvcId)) || list[0] || services[0];
+  const views = Math.max(0, Number(document.getElementById('oViews').value||0));
+  const likes = document.getElementById('chkLikes').checked ? Math.round(views * (Number(document.getElementById('pctLikes').value||0)/100)) : 0;
+  const comms = document.getElementById('chkComms').checked ? Math.round(views * (Number(document.getElementById('pctComms').value||0)/100)) : 0;
+  const shares = document.getElementById('chkShares').checked ? Math.round(views * (Number(document.getElementById('pctShares').value||0)/100)) : 0;
+  const saves = document.getElementById('chkSaves').checked ? Math.round(views * (Number(document.getElementById('pctSaves').value||0)/100)) : 0;
+  const cViews = (views/1000)*Number(s.rate||0);
+  const cLikes = (likes/1000)*Number(s.likeRate||800);
+  const cComms = (comms/1000)*Number(s.commentRate||3500);
+  const cShares = (shares/1000)*Number(s.shareRate||400);
+  const cSaves = (saves/1000)*Number(s.saveRate||500);
+  const total = +(cViews+cLikes+cComms+cShares+cSaves).toFixed(2);
+  return { s, views, likes, comms, shares, saves, cViews, cLikes, cComms, cShares, cSaves, total };
+}
+function recalcOrder(){
+  const c = getOrderCalc(), me = getMe();
+  document.getElementById('viewsHint').textContent = `Min ${Number(c.s.min).toLocaleString()} · Max ${Number(c.s.max).toLocaleString()}`;
+  document.getElementById('cntLikes').textContent=c.likes; document.getElementById('costLikes').textContent='₹'+c.cLikes.toFixed(2);
+  document.getElementById('cntComms').textContent=c.comms; document.getElementById('costComms').textContent='₹'+c.cComms.toFixed(2);
+  document.getElementById('cntShares').textContent=c.shares; document.getElementById('costShares').textContent='₹'+c.cShares.toFixed(2);
+  document.getElementById('cntSaves').textContent=c.saves; document.getElementById('costSaves').textContent='₹'+c.cSaves.toFixed(2);
+  document.getElementById('sumPlat').textContent=selectedPlatform;
+  document.getElementById('sumSvc').textContent=c.s.name;
+  document.getElementById('sumDel').textContent='Organic · ' + document.getElementById('oDays').value;
+  document.getElementById('sumBreakdown').innerHTML = `
+    <div class="sum-line"><span>${c.views.toLocaleString()} views</span><b>₹${c.cViews.toFixed(2)}</b></div>
+    ${c.likes?`<div class="sum-line"><span>${c.likes} likes</span><b>₹${c.cLikes.toFixed(2)}</b></div>`:''}
+    ${c.comms?`<div class="sum-line"><span>${c.comms} comments</span><b>₹${c.cComms.toFixed(2)}</b></div>`:''}
+    ${c.shares?`<div class="sum-line"><span>${c.shares} shares</span><b>₹${c.cShares.toFixed(2)}</b></div>`:''}
+    ${c.saves?`<div class="sum-line"><span>${c.saves} saves</span><b>₹${c.cSaves.toFixed(2)}</b></div>`:''}
+  `;
+  document.getElementById('sumTotal').textContent = c.total.toFixed(2);
+  const after = Number(me.balance) - c.total;
+  document.getElementById('sumWalletNote').textContent = `Wallet ₹${Number(me.balance).toFixed(2)} · after this order ₹${after.toFixed(2)}`;
+}
+function setStep(n){
+  currentStep = n;
+  [1,2,3,4,5].forEach(i=>{
+    document.getElementById('stepPane'+i).style.display = i===n?'block':'none';
+    const el=document.getElementById('st'+i); el.classList.toggle('active',i===n); el.classList.toggle('done',i<n);
+  });
+  if(n===2) renderSvcRadios();
+  if(n===5){
+    const c=getOrderCalc();
+    document.getElementById('reviewBox').innerHTML = `<b>Platform:</b> ${esc(selectedPlatform)}<br><b>Service:</b> ${esc(c.s.name)}<br><b>Link:</b> ${esc(document.getElementById('oLink').value||'(Missing link)')}<br><b>Views:</b> ${c.views} · <b>Engagement:</b> ${c.likes} likes, ${c.comms} comments, ${c.shares} shares, ${c.saves} saves<br><b>Schedule:</b> ${esc(document.getElementById('oDays').value)} (Starts after 24h intake wait)<br><b>Total Payable:</b> ₹${c.total.toFixed(2)}`;
+  }
+}
+function nextStepOrSubmit(){ if(currentStep<5) setStep(currentStep+1); else submitOrder(); }
+async function submitOrder(){
+  const c=getOrderCalc(), link=document.getElementById('oLink').value.trim(), me=getMe();
+  if(!link) return toast('Please enter a valid campaign URL.');
+  if(c.views<c.s.min||c.views>c.s.max) return toast(`Quantity must be between ${c.s.min} and ${c.s.max}.`);
+  if(Number(me.balance)<c.total) return toast('Insufficient wallet balance. Please deposit funds.');
+  const ord = { id:'CP'+Date.now().toString().slice(-5), user:me.username, platform:selectedPlatform, service:c.s.name, link, qty:c.views, likes:c.likes, comms:c.comms, shares:c.shares, saves:c.saves, days:document.getElementById('oDays').value, charge:c.total, status:'Pending', time:new Date().toISOString(), cancelRequested:false };
+  try {
+    await postSheet({action:'addOrder',order:ord});
+    me.balance = +(Number(me.balance)-c.total).toFixed(2);
+    localStorage.setItem(KEYS.USERS,JSON.stringify(users));
+    orders.unshift(ord); localStorage.setItem(KEYS.ORDERS,JSON.stringify(orders));
+    document.getElementById('oLink').value=''; setStep(1); refreshAll();
+    toast(`Order #${ord.id} placed. Campaign starts after 24h queue.`);
+    openOrderDetail(ord.id); syncSheet(true);
+  } catch (err) { toast('Order failed: ' + (err.message || 'Check connection.')); }
+}
+
+/* ORDERS & DARK ORGANIC ANALYTICS */
+function filterOrders(st){ orderFilter=st; renderOrders(); }
+function renderOrders(){
+  const me=getMe(); let list=orders.filter(o=>String(o.user).toLowerCase()===String(me.username).toLowerCase());
+  if(orderFilter!=='ALL') list=list.filter(o=>o.status===orderFilter);
+  document.getElementById('ordersList').innerHTML = list.length ? list.map(o=>`
+    <div class="act-row" onclick="openOrderDetail('${esc(o.id)}')">
+      <div><b>${esc(o.service)}</b><div style="font-size:12px;color:var(--neo-muted)">#${esc(o.id)} · ${esc(o.platform||'Whop')} · ${Number(o.qty)} views</div></div>
+      <div style="text-align:right"><b>₹${Number(o.charge).toFixed(2)}</b><div><span class="pill p-${esc(o.status)}">${esc(o.status.replace('_',' '))}</span></div></div>
+    </div>`).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:12px">No orders found.</p>';
+}
+function openOrderDetail(id, stayOnView = false){
+  const o=orders.find(x=>String(x.id)===String(id)); if(!o) return;
+  activeOrder = o;
+  if(!stayOnView) go('orderDetail');
+  document.getElementById('odStatus').textContent=o.status.replace('_',' ').toUpperCase();
+  document.getElementById('odStatus').className='pill p-'+o.status;
+  document.getElementById('odSub').textContent=`${o.platform||'Organic'} graph over ${o.days||'1 Day'} · 12 uneven batches · Starts +24h after intake`;
+  document.getElementById('odCancelWrap').innerHTML = (o.status==='Pending'||o.status==='In_Progress') && !o.cancelRequested
+    ? `<button class="neo-btn-danger" onclick="requestCancel('${esc(o.id)}')">Request Cancel</button>`
+    : (o.cancelRequested ? `<span class="pill p-Cancelled">Cancel Requested</span>` : '');
+
+  const likes=o.likes||Math.round(o.qty*0.044), comms=o.comms||Math.round(o.qty*0.002), shares=o.shares||Math.round(o.qty*0.006), saves=o.saves||Math.round(o.qty*0.008);
+  const totEng=likes+comms+shares+saves, engRate=o.qty?((totEng/o.qty)*100).toFixed(2):'0.00';
+  document.getElementById('odKpis').innerHTML = [
+    ['Views',o.qty,'#A855F7','100%'], ['Likes',likes,'#EC4899',((likes/o.qty)*100).toFixed(2)+'%'],
+    ['Comments',comms,'#3B82F6',((comms/o.qty)*100).toFixed(2)+'%'], ['Shares',shares,'#10B981',((shares/o.qty)*100).toFixed(2)+'%'],
+    ['Saves',saves,'#F59E0B',((saves/o.qty)*100).toFixed(2)+'%'], ['Engagement rate',engRate+'%','#8B5CF6',totEng+' actions']
+  ].map(k=>`<div class="dk-card"><div style="font-size:11.5px;color:#94A3B8">${k[0]}</div><div class="dk-val">${k[1]}</div><div style="font-size:11px;color:${k[2]}">${k[3]}</div><div class="dk-bar"><span style="width:100%;background:${k[2]}"></span></div></div>`).join('');
+
+  document.getElementById('odMix').innerHTML = `<div style="font-size:24px;font-weight:900;color:#EC4899">${engRate}% <span style="font-size:11px;color:#94A3B8">OF VIEWS</span></div><div>Likes: <b>${likes}</b></div><div>Comments: <b>${comms}</b></div><div>Shares: <b>${shares}</b></div><div>Saves: <b>${saves}</b></div>`;
+
+  const baseMs = new Date(o.time||Date.now()).getTime() + 86400000;
+  const batches = []; let remV=o.qty;
+  for(let i=0;i<12;i++){
+    const v = i===11 ? remV : Math.max(1, Math.round((o.qty/12)*(0.75 + ((i*37)%50)/100)));
+    remV = Math.max(0, remV-v);
+    const l = i%2===0?Math.round(likes/6):0, cm = i===6?comms:0, sh = i===6?shares:0, sv = i%4===1?Math.round(saves/3):0;
+    const t = new Date(baseMs + i*54*60000);
+    batches.push({ time:t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+t.toLocaleDateString([],{month:'short',day:'numeric'}), v, l, cm, sh, sv, tot:l+cm+sh+sv, st:o.status==='Completed'?'Delivered':'Queued' });
+  }
+  activeOrder._batches = batches;
+  document.getElementById('odBatchBody').innerHTML = batches.map(b=>`<tr><td>${b.time}</td><td style="color:#C084FC">${b.v}</td><td style="color:#F472B6">${b.l}</td><td style="color:#60A5FA">${b.cm}</td><td style="color:#34D399">${b.sh}</td><td style="color:#FBBF24">${b.sv}</td><td>${b.tot}</td><td>${b.v?((b.tot/b.v)*100).toFixed(1)+'%':'-'}</td><td><span class="pill p-${b.st}">${b.st}</span></td></tr>`).join('');
+  renderOdChart('batch');
+}
+function renderOdChart(mode){
+  const bs = activeOrder?._batches || []; if(!bs.length) return;
+  let sum=0; const vals = bs.map(b=> mode==='total' ? (sum+=b.v) : b.v);
+  const max=Math.max(...vals,1), W=560, H=190, pad=18;
+  const pts = vals.map((v,i)=>[pad+(i/(vals.length-1))*(W-2*pad), H-pad-(v/max)*(H-2*pad)]);
+  const d = pts.map((p,i)=>`${i?'L':'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const bars = bs.map((b,i)=>{ const h=Math.min(70,(b.tot/(Math.max(...bs.map(x=>x.tot),1)))*60); return `<rect x="${(pts[i][0]-5).toFixed(1)}" y="${(H-pad-h).toFixed(1)}" width="10" height="${h.toFixed(1)}" rx="3" fill="#EC4899" opacity="0.8"/>`; }).join('');
+  document.getElementById('odSvg').innerHTML = `<path d="${d} L ${pts[pts.length-1][0]} ${H-pad} L ${pts[0][0]} ${H-pad} Z" fill="rgba(168,85,247,0.18)"/><path d="${d}" fill="none" stroke="#A855F7" stroke-width="3" stroke-linecap="round"/>${bars}`;
+}
+async function requestCancel(id){
+  const o=orders.find(x=>String(x.id)===String(id)); if(!o) return;
+  try {
+    await postSheet({action:'requestCancel',id});
+    o.cancelRequested=true; localStorage.setItem(KEYS.ORDERS,JSON.stringify(orders));
+    toast('Cancel request sent to Admin.'); openOrderDetail(id, true);
+  } catch (err) { toast('Cancel request failed: ' + (err.message || 'Check connection.')); }
+}
+
+/* PAYMENTS */
+function hydratePayments(isBackground = false){
+  const rzpOn = settings.rzpEnabled === true || String(settings.rzpEnabled) === 'true';
+  const upiOn = settings.upiEnabled !== false && String(settings.upiEnabled) !== 'false';
+  const usdtOn = settings.cryptoEnabled !== false && String(settings.cryptoEnabled) !== 'false';
+  document.getElementById('tRzp').style.display = rzpOn ? 'inline-flex' : 'none';
+  document.getElementById('tUpi').style.display = upiOn ? 'inline-flex' : 'none';
+  document.getElementById('tUsdt').style.display = usdtOn ? 'inline-flex' : 'none';
+
+  const enabledMap = { rzp: rzpOn, upi: upiOn, usdt: usdtOn };
+  if (!enabledMap[activePayTab]) {
+    const firstOn = rzpOn ? 'rzp' : (upiOn ? 'upi' : (usdtOn ? 'usdt' : ''));
+    if (firstOn) switchPay(firstOn);
+    else {
+      ['pUpi','pRzp','pUsdt'].forEach(id => document.getElementById(id).style.display = 'none');
+      ['tUpi','tRzp','tUsdt'].forEach(id => document.getElementById(id).classList.remove('active'));
+    }
+  } else { switchPay(activePayTab); }
+
+  const min=settings.minInr||200;
+  document.getElementById('minInrTop').textContent=min;
+  document.getElementById('minInr1').textContent=min; document.getElementById('minInr2').textContent=min;
+  const upiSrc = settings.upiQrUrl || 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=OfficialUPIQR';
+  if(document.getElementById('uUpiQr').src !== upiSrc) document.getElementById('uUpiQr').src = upiSrc;
+
+  const rate=Number(settings.usdRate||90), net=settings.cryptoNetwork||'TRC-20 (Tron)', addr=settings.cryptoAddress||'TKARSHx4fmxCudFYYjdAGrE8uJTttbEi7E';
+  document.getElementById('uNetTitle').textContent=net; document.getElementById('uNetWarn').textContent=net;
+  document.getElementById('uRateLbl').textContent=rate; document.getElementById('uMinInr').textContent=10*rate;
+  document.getElementById('uCryptoAddr').textContent=addr;
+  const cSrc = settings.cryptoQrUrl||('https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(addr));
+  if(document.getElementById('uCryptoQr').src !== cSrc) document.getElementById('uCryptoQr').src = cSrc;
+  if(!isBackground){
+    document.getElementById('usdtPresets').innerHTML = [10,25,50,100,250].map((u,i)=>`<button class="amt-btn ${i===0?'active':''}" onclick="setUsdtPreset(${u},this)">$${u} (₹${u*rate})</button>`).join('');
+  }
+  syncUsdtFromInr();
+}
+function switchPay(m){
+  activePayTab = m;
+  ['pUpi','pRzp','pUsdt'].forEach(id=>document.getElementById(id).style.display='none');
+  ['tUpi','tRzp','tUsdt'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(m==='upi'?'pUpi':m==='rzp'?'pRzp':'pUsdt').style.display='block';
+  document.getElementById(m==='upi'?'tUpi':m==='rzp'?'tRzp':'tUsdt').classList.add('active');
+}
+function setInrAmt(inputId,val,btn){ document.getElementById(inputId).value=val; btn.parentElement.querySelectorAll('.amt-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function setUsdtPreset(usd,btn){ document.getElementById('usdtInrInput').value = usd * Number(settings.usdRate||90); btn.parentElement.querySelectorAll('.amt-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); syncUsdtFromInr(); }
+function syncUsdtFromInr(){ const inr=Number(document.getElementById('usdtInrInput').value||0), rate=Number(settings.usdRate||90); document.getElementById('usdtEqLbl').textContent = `≈ $${(inr/rate).toFixed(2)} USDT (at ₹${rate}/USDT)`; }
+
+async function submitUpiDeposit(){
+  const amt=Number(document.getElementById('upiAmt').value||0), utr=document.getElementById('upiUtr').value.trim(), min=settings.minInr||200;
+  if(amt<min) return toast(`Minimum deposit is ₹${min}.`);
+  if(!utr) return toast('Please enter your 12-digit UTR number.');
+  const dep={id:'UPI'+Date.now().toString().slice(-5),user:getMe().username,method:'UPI QR',network:'INR',amount:amt,utr,status:'Pending',time:new Date().toLocaleString()};
+  try {
+    await postSheet({action:'addDeposit',deposit:dep});
+    deposits.unshift(dep); localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits));
+    document.getElementById('upiUtr').value=''; renderDeposits(); toast(`UPI deposit #${dep.id} submitted for verification.`); syncSheet(true);
+  } catch (err) { toast('Deposit submit failed: ' + (err.message || 'Check connection.')); }
+}
+function payInstant(){
+  const amt=Number(document.getElementById('rzpAmt').value||0), min=settings.minInr||200;
+  if(amt<min) return toast(`Minimum deposit is ₹${min}.`);
+  if(!settings.rzpKeyId) return toast('Instant Pay gateway is currently unavailable.');
+  const me=getMe();
+  new Razorpay({ key:settings.rzpKeyId, amount:Math.round(amt*100), currency:'INR', name:settings.appName||'ClipPulse', description:'Wallet Deposit', prefill:{name:me.username,email:me.email||''}, theme:{color:settings.accentHex||'#D97706'},
+    handler:async function(r){
+      const dep={id:'PAY'+Date.now().toString().slice(-5),user:me.username,method:'Instant Pay',network:'INR',amount:amt,utr:r.razorpay_payment_id,status:'Approved',time:new Date().toLocaleString()};
+      try {
+        await postSheet({action:'addDeposit',deposit:dep});
+        deposits.unshift(dep); me.balance=+(Number(me.balance)+amt).toFixed(2);
+        localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits)); localStorage.setItem(KEYS.USERS,JSON.stringify(users));
+        refreshAll(); toast(`₹${amt} credited to your wallet.`); syncSheet(true);
+      } catch { toast('Payment received. Syncing with server...'); }
+    }
+  }).open();
+}
+async function submitUsdtDeposit(){
+  const inr=Number(document.getElementById('usdtInrInput').value||0), rate=Number(settings.usdRate||90), hash=document.getElementById('usdtHash').value.trim();
+  if(inr < 10*rate) return toast(`Minimum USDT deposit is $10 (₹${10*rate}).`);
+  if(!hash) return toast('Please enter your blockchain transaction hash.');
+  const dep={id:'USDT'+Date.now().toString().slice(-5),user:getMe().username,method:'Crypto USDT',network:settings.cryptoNetwork||'TRC-20',amount:inr,utr:hash,status:'Pending',time:new Date().toLocaleString()};
+  try {
+    await postSheet({action:'addDeposit',deposit:dep});
+    deposits.unshift(dep); localStorage.setItem(KEYS.DEPOSITS,JSON.stringify(deposits));
+    document.getElementById('usdtHash').value=''; renderDeposits(); toast(`USDT deposit #${dep.id} submitted for verification.`); syncSheet(true);
+  } catch (err) { toast('Deposit submit failed: ' + (err.message || 'Check connection.')); }
+}
+function renderDeposits(){
+  const list=deposits.filter(d=>String(d.user).toLowerCase()===String(getMe().username).toLowerCase());
+  document.getElementById('depList').innerHTML = list.length ? list.map(d=>`<div class="act-row" style="cursor:default"><div><b>${esc(d.method)} (${esc(d.network||'INR')})</b><div style="font-size:12px;color:var(--neo-muted)">#${esc(d.id)} · Ref: ${esc(d.utr)}</div></div><div style="text-align:right"><b>₹${Number(d.amount)}</b><div><span class="pill p-${esc(d.status)}">${esc(d.status)}</span></div></div></div>`).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:10px">No deposits yet.</p>';
+}
+
+/* REFER & EARN */
+function renderReferrals(){
+  const me = getMe();
+  const pct = (me.customRefPct !== '' && me.customRefPct !== undefined && me.customRefPct !== null) ? Number(me.customRefPct) : Number(settings.refCommissionPct || 10);
+  document.getElementById('rPct').textContent = pct;
+  const invited = users.filter(u => String(u.referredBy||'').toLowerCase() === String(me.username||'').toLowerCase());
+  document.getElementById('rCount').textContent = invited.length;
+  document.getElementById('rEarned').textContent = Number(me.refEarned || 0).toFixed(2);
+  const code = me.refCode || (String(me.username||'USER').slice(0,4).toUpperCase() + '2026');
+  document.getElementById('myRefCode').value = code;
+  const base = window.location.origin + window.location.pathname;
+  document.getElementById('myRefLink').value = base + '?ref=' + encodeURIComponent(code);
+
+  const myLogs = referrals.filter(r => String(r.referrer).toLowerCase() === String(me.username).toLowerCase());
+  document.getElementById('myRefHistory').innerHTML = myLogs.length ? myLogs.map(r => `
+    <div class="act-row" style="cursor:default">
+      <div><b>@${esc(r.referredUser)} deposited ₹${Number(r.depositAmount)}</b><div style="font-size:12px;color:var(--neo-muted)">Commission Rate: ${Number(r.commissionPct)}%</div></div>
+      <b style="color:var(--neo-emerald)">+₹${Number(r.commissionAmount).toFixed(2)}</b>
+    </div>
+  `).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:10px">No referral commissions earned yet.</p>';
+}
+
+/* SUPPORT */
+async function submitTicket(){
+  const sub=document.getElementById('tSub').value.trim(), msg=document.getElementById('tMsg').value.trim();
+  if(!sub||!msg) return toast('Subject and message are required.');
+  const t={id:'TKT'+Date.now().toString().slice(-4),user:getMe().username,category:document.getElementById('tCat').value,orderId:document.getElementById('tOrd').value.trim(),subject:sub,message:msg,attachment:document.getElementById('tAtt').value.trim(),status:'Open',reply:''};
+  try {
+    await postSheet({action:'addTicket',ticket:t});
+    tickets.unshift(t); localStorage.setItem(KEYS.TICKETS,JSON.stringify(tickets));
+    document.getElementById('tSub').value=''; document.getElementById('tMsg').value=''; document.getElementById('tAtt').value='';
+    renderTickets(); toast(`Ticket #${t.id} submitted.`); syncSheet(true);
+  } catch (err) { toast('Ticket submit failed: ' + (err.message || 'Check connection.')); }
+}
+function renderTickets(){
+  const list=tickets.filter(t=>String(t.user).toLowerCase()===String(getMe().username).toLowerCase());
+  document.getElementById('myTickets').innerHTML = list.length ? list.map(t=>`<div class="act-row" style="cursor:default;flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between"><b>#${esc(t.id)} — ${esc(t.subject)}</b><span class="pill p-${esc(t.status)}">${esc(t.status)}</span></div><div style="font-size:12px;color:var(--neo-muted);margin-top:4px">${esc(t.message)}</div>${t.reply?`<div style="margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(16,185,129,0.1);font-size:12px;color:#065F46"><b>Support Reply:</b> ${esc(t.reply)}</div>`:''}</div>`).join('') : '<p style="color:var(--neo-muted);font-size:13px;margin-top:10px">No support tickets yet.</p>';
+}
+
+// Auto-fill ?ref= code if opened via invite link
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('ref')) {
+  switchAuth('reg');
+  document.getElementById('aRefCode').value = urlParams.get('ref').toUpperCase();
+}
+
+applyBranding(); syncSheet(true); startAutoSync();
+const sess = localStorage.getItem(KEYS.SESSION);
+if(sess){ currentUser=sess; enterApp(); }
+</script>
+</body>
+</html>
+
   <style>
     :root {
       --neo-bg: #EEF2F7; --neo-text: #2D3748; --neo-heading: #1A202C; --neo-muted: #718096; --neo-faint: #A0AEC0;
