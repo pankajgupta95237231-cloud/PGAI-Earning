@@ -692,8 +692,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script>
-// FRESH BUILD — Paste your NEW Google Apps Script Web App URL here when ready
+<>
+// FRESH BUILD — Paste your NEW Google Apps  Web App URL here when ready
 const DEFAULT_SHEET_URL = '';
 const AUTO_SYNC_MS = 15000;
 
@@ -1200,7 +1200,7 @@ function payInstant(){
   if(amt<min) return toast(`Minimum deposit is ₹${min}.`);
   if(!settings.rzpKeyId) return toast('Instant Pay gateway is currently unavailable.');
   const me=getMe();
-  new Razorpay({ key:settings.rzpKeyId, amount:Math.round(amt*100), currency:'INR', name:settings.appName||'ClipPulse', description:'Wallet Deposit', prefill:{name:me.username,email:me.email||''}, theme:{color:settings.accentHex||'#D97706'},
+  new Razorpay({ key:settings.rzpKeyId, amount:Math.round(amt*100), currency:'INR', name:settings.appName||'ClipPulse', deion:'Wallet Deposit', prefill:{name:me.username,email:me.email||''}, theme:{color:settings.accentHex||'#D97706'},
     handler:async function(r){
       const dep={id:'PAY'+Date.now().toString().slice(-5),user:me.username,method:'Instant Pay',network:'INR',amount:amt,utr:r.razorpay_payment_id,status:'Approved',time:new Date().toLocaleString()};
       try {
@@ -1277,7 +1277,7 @@ if (urlParams.get('ref')) {
 applyBranding(); syncSheet(true); startAutoSync();
 const sess = localStorage.getItem(KEYS.SESSION);
 if(sess){ currentUser=sess; enterApp(); }
-</script>
+</>
 </body>
 </html>
 
@@ -1951,7 +1951,7 @@ if(sess){ currentUser=sess; enterApp(); }
 
 <div class="toast" id="toast"></div>
 
-<script>
+<>
 // FRESH BUILD — Paste your NEW Google Apps Script Web App URL here when ready
 const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxvTjDsd9DxaWzXAaCljawHVRpCRMLZxzwYRgPAUCIJ7kppN0Ei-G3YmR0xG0uvNVQTrw/exec';
 const AUTO_SYNC_MS = 15000;
